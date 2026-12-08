@@ -16,5 +16,9 @@ namespace Soenneker.Resend.OpenApiClient.Models
         #pragma warning disable CS1591
         Disabled,
         #pragma warning restore CS1591
+        [EnumMember(Value = "draining")]
+        #pragma warning disable CS1591
+        Draining,
+        #pragma warning restore CS1591
     }
 }

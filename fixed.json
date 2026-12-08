@@ -4081,6 +4081,18 @@
         ],
         "summary": "Send an event",
         "operationId": "EventsSend",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key for the request, so the event starts Automation runs only once. Keys are scoped to the event name and the contact (\u0060contact_id\u0060 or \u0060email\u0060, compared case-insensitively), so the same key with another event or contact is a separate request, and the same contact sent once by \u0060contact_id\u0060 and once by \u0060email\u0060 counts as two requests. A retry with the same key within 24 hours returns the first successful response, with the \u0060idempotent-replayed: true\u0060 header, and starts no runs, even if the \u0060payload\u0060 changed. A failed request is not stored, so it can be retried with the same key. Reusing the key while the first request is still running returns a 409. An empty key, or one longer than 256 characters, returns a 400 \u0060invalid_idempotency_key\u0060. [Learn more](https://resend.com/docs/dashboard/automations/trigger#avoid-duplicate-runs)",
+            "schema": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -17280,7 +17292,8 @@
       "AutomationStatus": {
         "enum": [
           "enabled",
-          "disabled"
+          "disabled",
+          "draining"
         ],
         "type": "string",
         "description": "The current status of the automation.",
@@ -17295,6 +17308,10 @@
             {
               "value": "disabled",
               "name": "Disabled"
+            },
+            {
+              "value": "draining",
+              "name": "Draining"
             }
           ]
         }
@@ -17302,7 +17319,8 @@
       "AutomationListItemStatus": {
         "enum": [
           "enabled",
-          "disabled"
+          "disabled",
+          "draining"
         ],
         "type": "string",
         "description": "The current status of the automation.",
@@ -17317,6 +17335,10 @@
             {
               "value": "disabled",
               "name": "Disabled"
+            },
+            {
+              "value": "draining",
+              "name": "Draining"
             }
           ]
         }
@@ -19552,7 +19574,8 @@
       "AutomationsListStatusParameter": {
         "enum": [
           "enabled",
-          "disabled"
+          "disabled",
+          "draining"
         ],
         "type": "string",
         "x-ms-enum": {
@@ -19566,6 +19589,10 @@
             {
               "value": "disabled",
               "name": "Disabled"
+            },
+            {
+              "value": "draining",
+              "name": "Draining"
             }
           ]
         }
