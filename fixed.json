@@ -1450,6 +1450,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "The template is still sent by the published version of an enabled or draining automation. Nothing is deleted. \u0060used_by\u0060 lists every automation that blocks the delete.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceInUseError"
+                }
+              }
+            }
           }
         }
       }
@@ -8771,6 +8781,32 @@
           }
         }
       },
+      "ResourceInUseError": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "description": "The HTTP status code.",
+            "example": 409
+          },
+          "name": {
+            "$ref": "#/components/schemas/ResourceInUseName"
+          },
+          "message": {
+            "type": "string",
+            "description": "Explains why the request was rejected and what to do about the resources that still use this one. The message may shorten long lists. The full list is in \u0060used_by\u0060.",
+            "example": "This template can\u0027t be deleted because published automations still send it. Enabled: 5262504e-8ed7-4fac-bd16-0d4be94bc9f2. Remove the template from its send steps or stop it."
+          },
+          "used_by": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceInUseErrorUsedByItem"
+            },
+            "description": "Every resource that still uses this one and blocks the request."
+          }
+        },
+        "description": "Returned when a resource can\u0027t be changed or deleted because other resources still use it."
+      },
       "PublishTemplateResponseSuccess": {
         "type": "object",
         "properties": {
@@ -15294,6 +15330,29 @@
           }
         }
       },
+      "ResourceInUseErrorUsedByItem": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "description": "The type of the resource that uses this one.",
+            "example": "automation"
+          },
+          "id": {
+            "type": "string",
+            "description": "The ID of the resource that uses this one.",
+            "example": "5262504e-8ed7-4fac-bd16-0d4be94bc9f2"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the resource that uses this one.",
+            "example": "Welcome series"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResourceInUseErrorUsedByItemStatus"
+          }
+        }
+      },
       "ListSegmentsResponseSuccessDataItem": {
         "type": "object",
         "properties": {
@@ -16906,6 +16965,23 @@
             {
               "value": "published",
               "name": "Published"
+            }
+          ]
+        }
+      },
+      "ResourceInUseName": {
+        "enum": [
+          "resource_in_use"
+        ],
+        "type": "string",
+        "description": "The error name.",
+        "x-ms-enum": {
+          "name": "ResourceInUseName",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "resource_in_use",
+              "name": "ResourceInUse"
             }
           ]
         }
@@ -19086,6 +19162,28 @@
             {
               "value": "failed",
               "name": "Failed"
+            }
+          ]
+        }
+      },
+      "ResourceInUseErrorUsedByItemStatus": {
+        "enum": [
+          "enabled",
+          "draining"
+        ],
+        "type": "string",
+        "description": "The current status of the resource that uses this one.",
+        "x-ms-enum": {
+          "name": "ResourceInUseErrorUsedByItemStatus",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "enabled",
+              "name": "Enabled"
+            },
+            {
+              "value": "draining",
+              "name": "Draining"
             }
           ]
         }
