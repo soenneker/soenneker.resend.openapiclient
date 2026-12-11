@@ -5,15 +5,11 @@ namespace Soenneker.Resend.OpenApiClient.Models
 {
     /// <summary>The type of automation step.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public enum AutomationStepType
+    public enum AutomationGenericStepType
     {
         [EnumMember(Value = "trigger")]
         #pragma warning disable CS1591
         Trigger,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "send_email")]
-        #pragma warning disable CS1591
-        SendEmail,
         #pragma warning restore CS1591
         [EnumMember(Value = "delay")]
         #pragma warning disable CS1591
@@ -26,10 +22,6 @@ namespace Soenneker.Resend.OpenApiClient.Models
         [EnumMember(Value = "condition")]
         #pragma warning disable CS1591
         Condition,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "contact_update")]
-        #pragma warning disable CS1591
-        ContactUpdate,
         #pragma warning restore CS1591
         [EnumMember(Value = "contact_delete")]
         #pragma warning disable CS1591

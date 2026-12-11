@@ -3,17 +3,17 @@ using System.Runtime.Serialization;
 using System;
 namespace Soenneker.Resend.OpenApiClient.Models
 {
-    /// <summary>The subscription status (opt_in or opt_out).</summary>
+    /// <summary>How inline images appear in `html`, as base64 `data:` URIs or as `cid:` references.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public enum UpdateContactTopicsOptionsTopicsItemSubscription
+    public enum GetReceivedEmailResponseHtmlFormat
     {
-        [EnumMember(Value = "opt_in")]
+        [EnumMember(Value = "data_uri")]
         #pragma warning disable CS1591
-        OptIn,
+        DataUri,
         #pragma warning restore CS1591
-        [EnumMember(Value = "opt_out")]
+        [EnumMember(Value = "cid")]
         #pragma warning disable CS1591
-        OptOut,
+        Cid,
         #pragma warning restore CS1591
     }
 }

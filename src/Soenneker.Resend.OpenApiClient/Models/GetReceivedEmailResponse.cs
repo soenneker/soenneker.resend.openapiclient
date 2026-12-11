@@ -19,6 +19,8 @@ namespace Soenneker.Resend.OpenApiClient.Models
         {
             if (parseNode.GetChildNode("attachments") is null) { _explicitNullValueAttachments = default!; _explicitNullProperties?.Remove("attachments"); }
             else if (parseNode.GetChildNode("attachments") is { } nullNodeAttachments && nullNodeAttachments.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Attachments = null;
+            if (parseNode.GetChildNode("authentication") is null) { _explicitNullValueAuthentication = default!; _explicitNullProperties?.Remove("authentication"); }
+            else if (parseNode.GetChildNode("authentication") is { } nullNodeAuthentication && nullNodeAuthentication.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Authentication = null;
             if (parseNode.GetChildNode("bcc") is null) { _explicitNullValueBcc = default!; _explicitNullProperties?.Remove("bcc"); }
             else if (parseNode.GetChildNode("bcc") is { } nullNodeBcc && nullNodeBcc.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Bcc = null;
             if (parseNode.GetChildNode("cc") is null) { _explicitNullValueCc = default!; _explicitNullProperties?.Remove("cc"); }
@@ -31,12 +33,16 @@ namespace Soenneker.Resend.OpenApiClient.Models
             else if (parseNode.GetChildNode("headers") is { } nullNodeHeaders && nullNodeHeaders.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Headers = null;
             if (parseNode.GetChildNode("html") is null) { _explicitNullValueHtml = default!; _explicitNullProperties?.Remove("html"); }
             else if (parseNode.GetChildNode("html") is { } nullNodeHtml && nullNodeHtml.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Html = null;
+            if (parseNode.GetChildNode("html_format") is null) { _explicitNullValueHtmlFormat = default!; _explicitNullProperties?.Remove("html_format"); }
+            else if (parseNode.GetChildNode("html_format") is { } nullNodeHtmlFormat && nullNodeHtmlFormat.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) HtmlFormat = null;
             if (parseNode.GetChildNode("id") is null) { _explicitNullValueId = default!; _explicitNullProperties?.Remove("id"); }
             else if (parseNode.GetChildNode("id") is { } nullNodeId && nullNodeId.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Id = null;
             if (parseNode.GetChildNode("message_id") is null) { _explicitNullValueMessageId = default!; _explicitNullProperties?.Remove("message_id"); }
             else if (parseNode.GetChildNode("message_id") is { } nullNodeMessageId && nullNodeMessageId.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) MessageId = null;
             if (parseNode.GetChildNode("object") is null) { _explicitNullValueObject = default!; _explicitNullProperties?.Remove("object"); }
             else if (parseNode.GetChildNode("object") is { } nullNodeObject && nullNodeObject.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Object = null;
+            if (parseNode.GetChildNode("raw") is null) { _explicitNullValueRaw = default!; _explicitNullProperties?.Remove("raw"); }
+            else if (parseNode.GetChildNode("raw") is { } nullNodeRaw && nullNodeRaw.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) Raw = null;
             if (parseNode.GetChildNode("received_for") is null) { _explicitNullValueReceivedFor = default!; _explicitNullProperties?.Remove("received_for"); }
             else if (parseNode.GetChildNode("received_for") is { } nullNodeReceivedFor && nullNodeReceivedFor.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is null or global::Microsoft.Kiota.Abstractions.Serialization.UntypedNull) ReceivedFor = null;
             if (parseNode.GetChildNode("reply_to") is null) { _explicitNullValueReplyTo = default!; _explicitNullProperties?.Remove("reply_to"); }
@@ -60,6 +66,16 @@ namespace Soenneker.Resend.OpenApiClient.Models
 #else
         public List<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseAttachmentsItem> Attachments { get => _explicitNullValueAttachments; set { _explicitNullValueAttachments = value; AdditionalData?.Remove("attachments"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("attachments"); else _explicitNullProperties?.Remove("attachments"); } }
         private List<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseAttachmentsItem> _explicitNullValueAttachments = default!;
+#endif
+        /// <summary>The SPF, DKIM and DMARC verdicts for the email, or null for emails received before verdicts were recorded.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseAuthentication? Authentication { get => _explicitNullValueAuthentication; set { _explicitNullValueAuthentication = value; AdditionalData?.Remove("authentication"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("authentication"); else _explicitNullProperties?.Remove("authentication"); } }
+        private global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseAuthentication? _explicitNullValueAuthentication = default!;
+#nullable restore
+#else
+        public global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseAuthentication Authentication { get => _explicitNullValueAuthentication; set { _explicitNullValueAuthentication = value; AdditionalData?.Remove("authentication"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("authentication"); else _explicitNullProperties?.Remove("authentication"); } }
+        private global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseAuthentication _explicitNullValueAuthentication = default!;
 #endif
         /// <summary>The BCC recipients.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -114,6 +130,9 @@ namespace Soenneker.Resend.OpenApiClient.Models
         public string Html { get => _explicitNullValueHtml; set { _explicitNullValueHtml = value; AdditionalData?.Remove("html"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("html"); else _explicitNullProperties?.Remove("html"); } }
         private string _explicitNullValueHtml = default!;
 #endif
+        /// <summary>How inline images appear in `html`, as base64 `data:` URIs or as `cid:` references.</summary>
+        public global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseHtmlFormat? HtmlFormat { get => _explicitNullValueHtmlFormat; set { _explicitNullValueHtmlFormat = value; AdditionalData?.Remove("html_format"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("html_format"); else _explicitNullProperties?.Remove("html_format"); } }
+        private global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseHtmlFormat? _explicitNullValueHtmlFormat = default!;
         /// <summary>The ID of the received email.</summary>
         public Guid? Id { get => _explicitNullValueId; set { _explicitNullValueId = value; AdditionalData?.Remove("id"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("id"); else _explicitNullProperties?.Remove("id"); } }
         private Guid? _explicitNullValueId = default!;
@@ -136,6 +155,16 @@ namespace Soenneker.Resend.OpenApiClient.Models
 #else
         public string Object { get => _explicitNullValueObject; set { _explicitNullValueObject = value; AdditionalData?.Remove("object"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("object"); else _explicitNullProperties?.Remove("object"); } }
         private string _explicitNullValueObject = default!;
+#endif
+        /// <summary>A signed link to download the raw message, or null when the raw message is not available.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseRaw? Raw { get => _explicitNullValueRaw; set { _explicitNullValueRaw = value; AdditionalData?.Remove("raw"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("raw"); else _explicitNullProperties?.Remove("raw"); } }
+        private global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseRaw? _explicitNullValueRaw = default!;
+#nullable restore
+#else
+        public global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseRaw Raw { get => _explicitNullValueRaw; set { _explicitNullValueRaw = value; AdditionalData?.Remove("raw"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("raw"); else _explicitNullProperties?.Remove("raw"); } }
+        private global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseRaw _explicitNullValueRaw = default!;
 #endif
         /// <summary>The recipient addresses the email was forwarded for, taken from the `for` clause of the message&apos;s `Received` headers.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -210,18 +239,21 @@ namespace Soenneker.Resend.OpenApiClient.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            return new Dictionary<string, Action<IParseNode>>(15)
+            return new Dictionary<string, Action<IParseNode>>(18)
             {
                 { "attachments", n => { Attachments = n.GetCollectionOfObjectValues<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseAttachmentsItem>(global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseAttachmentsItem.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "authentication", n => { Authentication = n.GetObjectValue<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseAuthentication>(global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseAuthentication.CreateFromDiscriminatorValue); } },
                 { "bcc", n => { Bcc = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "cc", n => { Cc = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "created_at", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "from", n => { From = n.GetStringValue(); } },
                 { "headers", n => { Headers = n.GetObjectValue<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseHeadersProperty>(global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseHeadersProperty.CreateFromDiscriminatorValue); } },
                 { "html", n => { Html = n.GetStringValue(); } },
+                { "html_format", n => { var parsed = n.GetEnumValue<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseHtmlFormat>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueHtmlFormat = default; _explicitNullProperties?.Remove("html_format"); AdditionalData["html_format"] = unknown; } else { HtmlFormat = parsed; AdditionalData.Remove("html_format"); } } },
                 { "id", n => { Id = n.GetGuidValue(); } },
                 { "message_id", n => { MessageId = n.GetStringValue(); } },
                 { "object", n => { Object = n.GetStringValue(); } },
+                { "raw", n => { Raw = n.GetObjectValue<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseRaw>(global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseRaw.CreateFromDiscriminatorValue); } },
                 { "received_for", n => { ReceivedFor = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "reply_to", n => { ReplyTo = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "subject", n => { Subject = n.GetStringValue(); } },
@@ -237,15 +269,18 @@ namespace Soenneker.Resend.OpenApiClient.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseAttachmentsItem>("attachments", Attachments);
+            writer.WriteObjectValue<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseAuthentication>("authentication", Authentication);
             writer.WriteCollectionOfPrimitiveValues<string>("bcc", Bcc);
             writer.WriteCollectionOfPrimitiveValues<string>("cc", Cc);
             writer.WriteDateTimeOffsetValue("created_at", CreatedAt);
             writer.WriteStringValue("from", From);
             writer.WriteObjectValue<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseHeadersProperty>("headers", Headers);
             writer.WriteStringValue("html", Html);
+            writer.WriteEnumValue<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseHtmlFormat>("html_format", HtmlFormat);
             writer.WriteGuidValue("id", Id);
             writer.WriteStringValue("message_id", MessageId);
             writer.WriteStringValue("object", Object);
+            writer.WriteObjectValue<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponseRaw>("raw", Raw);
             writer.WriteCollectionOfPrimitiveValues<string>("received_for", ReceivedFor);
             writer.WriteCollectionOfPrimitiveValues<string>("reply_to", ReplyTo);
             writer.WriteStringValue("subject", Subject);

@@ -133,13 +133,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEmailOptions"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UpdateEmailOptions"
+                  "$ref": "#/components/schemas/UpdateEmailResponse"
                 }
               }
             }
@@ -171,7 +181,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Email"
+                  "$ref": "#/components/schemas/UpdateEmailResponse"
                 }
               }
             }
@@ -463,6 +473,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "html_format",
+            "in": "query",
+            "description": "How inline images appear in \u0060html\u0060. \u0060data_uri\u0060 embeds them as base64 \u0060data:\u0060 URIs. \u0060cid\u0060 keeps the \u0060cid:\u0060 references, which match the \u0060content_id\u0060 of the attachments. Check \u0060html_format\u0060 in the response for the form the API returned.",
+            "schema": {
+              "$ref": "#/components/schemas/EmailsGetReceivingHtmlFormatParameter"
             }
           }
         ],
@@ -3404,7 +3422,7 @@
           }
         ],
         "responses": {
-          "200": {
+          "201": {
             "description": "OK",
             "content": {
               "application/json": {
@@ -3413,6 +3431,17 @@
                 }
               }
             }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddContactToSegmentResponseSuccess"
+                }
+              }
+            },
+            "x-client-success-response-status": "201"
           }
         }
       },
@@ -3520,7 +3549,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateContactTopicsOptions"
+                "$ref": "#/components/schemas/ContactsUpdateTopicsRequest"
               }
             }
           }
@@ -6165,11 +6194,29 @@
         }
       },
       "UpdateEmailOptions": {
+        "required": [
+          "scheduled_at"
+        ],
         "type": "object",
         "properties": {
           "scheduled_at": {
             "type": "string",
             "description": "Schedule email to be sent later. The date should be in ISO 8601 format."
+          }
+        }
+      },
+      "UpdateEmailResponse": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "description": "The type of object.",
+            "example": "email"
+          },
+          "id": {
+            "type": "string",
+            "description": "The ID of the updated email.",
+            "example": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
           }
         }
       },
@@ -6216,7 +6263,10 @@
             "example": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
           },
           "message_id": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The Message-ID header value of the email.",
             "example": "\u003C202301010000.4ef9a417@email.example.com\u003E"
           },
@@ -6246,30 +6296,45 @@
             "example": "Hello World"
           },
           "html": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The HTML body of the email.",
             "example": "Congrats on sending your \u003Cstrong\u003Efirst email\u003C/strong\u003E!"
           },
           "text": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The plain text body of the email."
           },
           "bcc": {
-            "type": "array",
+            "type": [
+              "null",
+              "array"
+            ],
             "items": {
               "type": "string"
             },
             "description": "The email addresses of the blind carbon copy recipients."
           },
           "cc": {
-            "type": "array",
+            "type": [
+              "null",
+              "array"
+            ],
             "items": {
               "type": "string"
             },
             "description": "The email addresses of the carbon copy recipients."
           },
           "reply_to": {
-            "type": "array",
+            "type": [
+              "null",
+              "array"
+            ],
             "items": {
               "type": "string"
             },
@@ -6277,6 +6342,105 @@
           },
           "last_event": {
             "$ref": "#/components/schemas/EmailLastEvent"
+          },
+          "scheduled_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The date and time the email is scheduled to be sent, or null when it was not scheduled.",
+            "example": "2023-04-03 22:13:42.674981\u002B00"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            },
+            "description": "The tags attached to the email. Present when the email has tags."
+          }
+        }
+      },
+      "ListEmailsItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The ID of the email.",
+            "example": "4ef9a417-02e9-4d39-ad75-9611e0fcc33c"
+          },
+          "message_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The Message-ID header value of the email.",
+            "example": "\u003C202301010000.4ef9a417@email.example.com\u003E"
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "The email addresses of the recipients."
+            },
+            "example": [
+              "delivered@resend.dev"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "description": "The email address of the sender.",
+            "example": "Acme \u003Conboarding@resend.dev\u003E"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "The date and time the email was created.",
+            "example": "2023-04-03 22:13:42.674981\u002B00"
+          },
+          "subject": {
+            "type": "string",
+            "description": "The subject line of the email.",
+            "example": "Hello World"
+          },
+          "bcc": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The email addresses of the blind carbon copy recipients."
+          },
+          "cc": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The email addresses of the carbon copy recipients."
+          },
+          "reply_to": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The email addresses to which replies should be sent."
+          },
+          "last_event": {
+            "$ref": "#/components/schemas/ListEmailsItemLastEvent"
+          },
+          "scheduled_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The date and time the email is scheduled to be sent, or null when it was not scheduled.",
+            "example": "2023-04-03 22:13:42.674981\u002B00"
           }
         }
       },
@@ -6296,7 +6460,7 @@
           "data": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Email"
+              "$ref": "#/components/schemas/ListEmailsItem"
             },
             "description": "Array containing email information."
           }
@@ -6483,6 +6647,11 @@
       "CreateDomainResponse": {
         "type": "object",
         "properties": {
+          "object": {
+            "type": "string",
+            "description": "The object type.",
+            "example": "domain"
+          },
           "id": {
             "type": "string",
             "description": "The ID of the domain."
@@ -6908,6 +7077,11 @@
       "CreateApiKeyResponse": {
         "type": "object",
         "properties": {
+          "object": {
+            "type": "string",
+            "description": "The object type.",
+            "example": "api_key"
+          },
           "id": {
             "type": "string",
             "description": "The ID of the API key."
@@ -7363,7 +7537,7 @@
             "description": "Type of the response object.",
             "example": "contact"
           },
-          "id": {
+          "contact": {
             "type": "string",
             "description": "Unique identifier for the removed contact.",
             "example": "520784e2-887d-4c25-b53c-4ad46ad38100"
@@ -7669,6 +7843,11 @@
       "GetBroadcastResponseSuccess": {
         "type": "object",
         "properties": {
+          "object": {
+            "type": "string",
+            "description": "The object type.",
+            "example": "broadcast"
+          },
           "id": {
             "type": "string",
             "description": "Unique identifier for the broadcast.",
@@ -7695,24 +7874,36 @@
             "description": "Unique identifier of the segment this broadcast will be sent to."
           },
           "from": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The email address of the sender.",
             "example": "Acme \u003Conboarding@resend.dev\u003E"
           },
           "subject": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The subject line of the email.",
             "example": "Hello World"
           },
           "reply_to": {
-            "type": "array",
+            "type": [
+              "null",
+              "array"
+            ],
             "items": {
               "type": "string"
             },
             "description": "The email addresses to which replies should be sent."
           },
           "preview_text": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The preview text of the email.",
             "example": "Here are our announcements"
           },
@@ -7727,12 +7918,18 @@
             "example": "2023-10-06 22:59:55.977\u002B00"
           },
           "scheduled_at": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Timestamp indicating when the broadcast is scheduled to be sent.",
             "example": "2023-10-06 22:59:55.977\u002B00"
           },
           "sent_at": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Timestamp indicating when the broadcast was sent.",
             "example": "2023-10-06 22:59:55.977\u002B00"
           },
@@ -7858,6 +8055,11 @@
       "SendBroadcastResponseSuccess": {
         "type": "object",
         "properties": {
+          "object": {
+            "type": "string",
+            "description": "The object type.",
+            "example": "broadcast"
+          },
           "id": {
             "type": "string",
             "description": "The ID of the broadcast.",
@@ -8096,6 +8298,12 @@
               "forwarded@example.com"
             ]
           },
+          "authentication": {
+            "$ref": "#/components/schemas/GetReceivedEmailResponseAuthentication"
+          },
+          "raw": {
+            "$ref": "#/components/schemas/GetReceivedEmailResponseRaw"
+          },
           "html": {
             "type": [
               "null",
@@ -8103,6 +8311,9 @@
             ],
             "description": "The HTML content of the email.",
             "example": "\u003Cp\u003EEmail content\u003C/p\u003E"
+          },
+          "html_format": {
+            "$ref": "#/components/schemas/GetReceivedEmailResponseHtmlFormat"
           },
           "text": {
             "type": [
@@ -8231,9 +8442,7 @@
             "description": "Array of event types subscribed to."
           },
           "status": {
-            "type": "string",
-            "description": "The status of the webhook.",
-            "example": "enabled"
+            "$ref": "#/components/schemas/GetWebhookResponseStatus"
           },
           "created_at": {
             "type": "string",
@@ -8471,7 +8680,11 @@
             "$ref": "#/components/schemas/TemplateVariableType"
           },
           "fallback_value": {
-            "$ref": "#/components/schemas/TemplateVariableFallbackValue"
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The fallback value of the variable. The API returns it as a string, whatever the variable type."
           },
           "created_at": {
             "type": "string",
@@ -8479,7 +8692,10 @@
             "example": "2023-10-06 23:47:56.678\u002B00"
           },
           "updated_at": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Timestamp indicating when the variable was last updated.",
             "example": "2023-10-06 23:47:56.678\u002B00"
           }
@@ -8500,7 +8716,7 @@
             "$ref": "#/components/schemas/TemplateVariableInputType"
           },
           "fallback_value": {
-            "$ref": "#/components/schemas/TemplateVariableFallbackValue"
+            "$ref": "#/components/schemas/TemplateVariableInputFallbackValue"
           }
         }
       },
@@ -8529,11 +8745,17 @@
             "description": "The alias of the template."
           },
           "from": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Sender email address. To include a friendly name, use the format \u0022Your Name \u003Csender@domain.com\u003E\u0022."
           },
           "subject": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Email subject."
           },
           "reply_to": {
@@ -8547,11 +8769,17 @@
             "description": "Reply-to email addresses."
           },
           "html": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The HTML version of the template."
           },
           "text": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The plain text version of the template."
           },
           "variables": {
@@ -8566,7 +8794,10 @@
             "example": "2023-10-06 23:47:56.678\u002B00"
           },
           "updated_at": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Timestamp indicating when the template was last updated.",
             "example": "2023-10-06 23:47:56.678\u002B00"
           },
@@ -8615,7 +8846,10 @@
             "example": "2023-10-06 23:47:56.678\u002B00"
           },
           "updated_at": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Timestamp indicating when the template was last updated.",
             "example": "2023-10-06 23:47:56.678\u002B00"
           },
@@ -8863,6 +9097,11 @@
             "description": "The ID of the segment.",
             "example": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
           },
+          "name": {
+            "type": "string",
+            "description": "The name of the segment.",
+            "example": "Registered Users"
+          },
           "object": {
             "type": "string",
             "description": "The object type of the response.",
@@ -9030,7 +9269,10 @@
             "example": "Newsletter"
           },
           "description": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "A description of the topic."
           },
           "default_subscription": {
@@ -9129,7 +9371,7 @@
         "properties": {
           "key": {
             "type": "string",
-            "description": "The property key. Max length is 50 characters. Only alphanumeric characters and underscores are allowed."
+            "description": "The property key. Max length is 50 characters. Only alphanumeric characters and underscores are allowed. The keys \u0060first_name\u0060, \u0060last_name\u0060, \u0060email\u0060, \u0060unsubscribed\u0060, \u0060created_at\u0060 and \u0060updated_at\u0060 are reserved."
           },
           "type": {
             "$ref": "#/components/schemas/CreateContactPropertyOptionsType"
@@ -9254,16 +9496,11 @@
       "AddContactToSegmentResponseSuccess": {
         "type": "object",
         "properties": {
-          "object": {
-            "type": "string",
-            "description": "The object type.",
-            "example": "contact_segment"
-          },
-          "contact_id": {
+          "id": {
             "type": "string",
             "description": "The ID of the contact."
           },
-          "segment_id": {
+          "audienceId": {
             "type": "string",
             "description": "The ID of the segment."
           }
@@ -9298,11 +9535,11 @@
             "description": "The object type.",
             "example": "contact_segment"
           },
-          "contact_id": {
+          "id": {
             "type": "string",
             "description": "The ID of the contact."
           },
-          "segment_id": {
+          "audienceId": {
             "type": "string",
             "description": "The ID of the segment."
           },
@@ -9334,20 +9571,6 @@
           }
         }
       },
-      "UpdateContactTopicsOptions": {
-        "required": [
-          "topics"
-        ],
-        "type": "object",
-        "properties": {
-          "topics": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UpdateContactTopicsOptionsTopicsItem"
-            }
-          }
-        }
-      },
       "UpdateContactTopicsResponseSuccess": {
         "type": "object",
         "properties": {
@@ -9356,16 +9579,9 @@
             "description": "The object type.",
             "example": "contact_topics"
           },
-          "contact_id": {
+          "id": {
             "type": "string",
             "description": "The ID of the contact."
-          },
-          "topics": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UpdateContactTopicsResponseSuccessTopicsItem"
-            },
-            "description": "Array of updated topic subscriptions."
           }
         }
       },
@@ -9469,25 +9685,157 @@
         }
       },
       "AutomationStep": {
+        "description": "A step in an automation workflow. The \u0060config\u0060 object varies based on the step \u0060type\u0060. \u0060send_email\u0060 and \u0060contact_update\u0060 steps have their own schemas; the other step types share \u0060AutomationGenericStep\u0060.",
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "send_email": "#/components/schemas/AutomationStepAutomationSendEmailStep",
+            "contact_update": "#/components/schemas/AutomationStepAutomationContactUpdateStep",
+            "trigger": "#/components/schemas/AutomationStepAutomationGenericStep",
+            "delay": "#/components/schemas/AutomationStepAutomationGenericStep",
+            "wait_for_event": "#/components/schemas/AutomationStepAutomationGenericStep",
+            "condition": "#/components/schemas/AutomationStepAutomationGenericStep",
+            "contact_delete": "#/components/schemas/AutomationStepAutomationGenericStep",
+            "add_to_segment": "#/components/schemas/AutomationStepAutomationGenericStep"
+          }
+        },
+        "x-client-original-tagged-union": {
+          "oneOf": [
+            {
+              "$ref": "#/components/schemas/AutomationSendEmailStep"
+            },
+            {
+              "$ref": "#/components/schemas/AutomationContactUpdateStep"
+            },
+            {
+              "$ref": "#/components/schemas/AutomationGenericStep"
+            }
+          ],
+          "description": "A step in an automation workflow. The \u0060config\u0060 object varies based on the step \u0060type\u0060. \u0060send_email\u0060 and \u0060contact_update\u0060 steps have their own schemas; the other step types share \u0060AutomationGenericStep\u0060.",
+          "discriminator": {
+            "propertyName": "type",
+            "mapping": {
+              "send_email": "#/components/schemas/AutomationSendEmailStep",
+              "contact_update": "#/components/schemas/AutomationContactUpdateStep",
+              "trigger": "#/components/schemas/AutomationGenericStep",
+              "delay": "#/components/schemas/AutomationGenericStep",
+              "wait_for_event": "#/components/schemas/AutomationGenericStep",
+              "condition": "#/components/schemas/AutomationGenericStep",
+              "contact_delete": "#/components/schemas/AutomationGenericStep",
+              "add_to_segment": "#/components/schemas/AutomationGenericStep"
+            }
+          }
+        },
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          }
+        },
         "required": [
-          "key",
-          "type",
-          "config"
+          "type"
+        ]
+      },
+      "VariableRef": {
+        "required": [
+          "var"
         ],
         "type": "object",
         "properties": {
-          "key": {
+          "var": {
+            "pattern": "^(event|contact|wait_events)\\.",
             "type": "string",
-            "description": "A unique key for this step within the automation graph."
-          },
-          "type": {
-            "$ref": "#/components/schemas/AutomationStepType"
-          },
-          "config": {
-            "$ref": "#/components/schemas/AutomationStepConfigProperty"
+            "description": "The path to the data, starting with \u0060event.\u0060, \u0060contact.\u0060 or \u0060wait_events.\u0060.",
+            "example": "event.firstName"
           }
         },
-        "description": "A step in an automation workflow. The \u0060config\u0060 object varies based on the step \u0060type\u0060."
+        "additionalProperties": false,
+        "description": "A path to data that the automation reads when the step runs. Use it in place of a fixed value. \u0060event.\u003Cfield\u003E\u0060 reads a field of the event that triggered the automation: an event sent with \u0060payload: { \u0022firstName\u0022: \u0022Ana\u0022 }\u0060 is read as \u0060event.firstName\u0060, not \u0060event.payload.firstName\u0060 or \u0060payload.firstName\u0060. \u0060contact.\u003Cfield\u003E\u0060 reads a field of the contact, for example \u0060contact.first_name\u0060. \u0060wait_events.\u003Cevent name\u003E.\u003Cfield\u003E\u0060 reads a field of an event received by a \u0060wait_for_event\u0060 step, for example \u0060wait_events.order.paid.amount\u0060 for the event \u0060order.paid\u0060. A path that does not start with \u0060event.\u0060, \u0060contact.\u0060 or \u0060wait_events.\u0060 (for example \u0060firstName\u0060 or \u0060payload.firstName\u0060) is rejected with a 422. No other keys are allowed next to \u0060var\u0060; \u0060{ \u0022var\u0022: \u0022event.firstName\u0022, \u0022fallback\u0022: \u0022there\u0022 }\u0060 is also rejected with a 422.",
+        "example": {
+          "var": "event.firstName"
+        }
+      },
+      "TemplateVariableValue": {
+        "oneOf": [
+          {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "$ref": "#/components/schemas/VariableRef"
+          },
+          {
+            "$ref": "#/components/schemas/TemplateVariableValueOneOf3"
+          },
+          {
+            "title": "Fixed array",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateVariableValueFixedArrayItem"
+            },
+            "description": "A fixed list of strings, numbers, booleans, or objects of those values."
+          }
+        ],
+        "description": "The value of one template variable in a \u0060send_email\u0060 step. The key in \u0060variables\u0060 is the name of the template variable; the value says where its data comes from. To read the value from data when the step runs, pass \u0060{ \u0022var\u0022: \u0022\u003Cpath\u003E\u0022 }\u0060, where the path starts with \u0060event.\u0060, \u0060contact.\u0060 or \u0060wait_events.\u0060 (see \u0060VariableRef\u0060). \u0060var\u0060 is a path to data, not the name of the template variable and not a fixed value. To send a fixed value, pass it directly, for example \u0060\u0022plan\u0022: \u0022pro\u0022\u0060. Any other object with a \u0060var\u0060 key is rejected with a 422. To use a fallback, set it on the template variable, not here. A \u0060{ \u0022var\u0022: ... }\u0060 nested inside a fixed object or array is not resolved; it is sent as is.",
+        "example": {
+          "var": "event.firstName"
+        }
+      },
+      "AutomationSendEmailStepConfig": {
+        "required": [
+          "template"
+        ],
+        "type": "object",
+        "properties": {
+          "template": {
+            "$ref": "#/components/schemas/AutomationSendEmailStepConfigTemplate"
+          },
+          "subject": {
+            "type": "string",
+            "description": "The email subject."
+          },
+          "from": {
+            "type": "string",
+            "description": "The sender email address."
+          },
+          "reply_to": {
+            "type": "string",
+            "description": "The reply-to email address."
+          },
+          "topic_id": {
+            "type": "string",
+            "description": "The ID of the topic the email belongs to."
+          }
+        },
+        "description": "Configuration for a \u0060send_email\u0060 step."
+      },
+      "AutomationContactUpdateStepConfig": {
+        "type": "object",
+        "properties": {
+          "first_name": {
+            "$ref": "#/components/schemas/AutomationContactUpdateStepConfigFirstName"
+          },
+          "last_name": {
+            "$ref": "#/components/schemas/AutomationContactUpdateStepConfigLastName"
+          },
+          "unsubscribed": {
+            "$ref": "#/components/schemas/AutomationContactUpdateStepConfigUnsubscribed"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/AutomationContactUpdateStepConfigPropertiesProperty"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Configuration for a \u0060contact_update\u0060 step. Each field takes a fixed value or a \u0060VariableRef\u0060 (\u0060{ \u0022var\u0022: \u0022\u003Cpath\u003E\u0022 }\u0060 with a path that starts with \u0060event.\u0060, \u0060contact.\u0060 or \u0060wait_events.\u0060)."
       },
       "AutomationStepResponse": {
         "type": "object",
@@ -9599,7 +9947,10 @@
             "example": "2023-10-06 23:47:56.678\u002B00"
           },
           "updated_at": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The date and time the automation was last updated.",
             "example": "2023-10-06 23:47:56.678\u002B00"
           },
@@ -9639,7 +9990,10 @@
             "example": "2023-10-06 23:47:56.678\u002B00"
           },
           "updated_at": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The date and time the automation was last updated.",
             "example": "2023-10-06 23:47:56.678\u002B00"
           }
@@ -14392,6 +14746,22 @@
           }
         }
       },
+      "UpdateContactTopicsOptionsItem": {
+        "required": [
+          "id",
+          "subscription"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The ID of the topic."
+          },
+          "subscription": {
+            "$ref": "#/components/schemas/UpdateContactTopicsOptionsItemSubscription"
+          }
+        }
+      },
       "SendEmailRequestTo": {
         "oneOf": [
           {
@@ -14476,7 +14846,7 @@
           }
         ]
       },
-      "TemplateVariableFallbackValue": {
+      "TemplateVariableInputFallbackValue": {
         "oneOf": [
           {
             "type": "string"
@@ -14504,6 +14874,12 @@
           },
           {
             "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
           }
         ],
         "description": "The default value to use when the property is not set for a contact. Must match the type specified in the type field."
@@ -14515,6 +14891,12 @@
           },
           {
             "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
           }
         ],
         "description": "The default value when the property is not set for a contact.",
@@ -14527,6 +14909,12 @@
           },
           {
             "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
           }
         ],
         "description": "The default value when the property is not set for a contact."
@@ -14538,9 +14926,97 @@
           },
           {
             "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
           }
         ],
-        "description": "The default value to use when the property is not set for a contact. Must match the type of the property."
+        "description": "The default value to use when the property is not set for a contact. Must match the type of the property. Set it to \u0060null\u0060 to remove the fallback value."
+      },
+      "TemplateVariableValueFixedArrayItem": {
+        "oneOf": [
+          {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "$ref": "#/components/schemas/TemplateVariableValueFixedArrayItemOneOf2"
+          }
+        ]
+      },
+      "AutomationContactUpdateStepConfigFirstName": {
+        "oneOf": [
+          {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "$ref": "#/components/schemas/VariableRef"
+          }
+        ],
+        "description": "The contact\u0027s first name."
+      },
+      "AutomationContactUpdateStepConfigLastName": {
+        "oneOf": [
+          {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          {
+            "$ref": "#/components/schemas/VariableRef"
+          }
+        ],
+        "description": "The contact\u0027s last name."
+      },
+      "AutomationContactUpdateStepConfigUnsubscribed": {
+        "oneOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "$ref": "#/components/schemas/VariableRef"
+          }
+        ],
+        "description": "Whether the contact is unsubscribed from all broadcasts."
+      },
+      "AutomationContactUpdateStepConfigPropertiesAdditionalProperties": {
+        "oneOf": [
+          {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "$ref": "#/components/schemas/VariableRef"
+          }
+        ]
       },
       "ReplyInboxThreadEmailOptionsCc": {
         "oneOf": [
@@ -14982,13 +15458,19 @@
             "example": "November announcements"
           },
           "audience_id": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Deprecated. Use segment_id instead.",
             "example": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
             "deprecated": true
           },
           "segment_id": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Unique identifier of the segment this broadcast will be sent to.",
             "example": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
           },
@@ -15003,19 +15485,20 @@
             "example": "2023-10-06 22:59:55.977\u002B00"
           },
           "scheduled_at": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Timestamp indicating when the broadcast is scheduled to be sent.",
             "example": "2023-10-06 22:59:55.977\u002B00"
           },
           "sent_at": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Timestamp indicating when the broadcast was sent.",
             "example": "2023-10-06 22:59:55.977\u002B00"
-          },
-          "topic_id": {
-            "type": "string",
-            "description": "The topic ID that the broadcast is scoped to.",
-            "example": "b6d24b8e-af0b-4c3c-be0c-359bbd97381e"
           }
         }
       },
@@ -15130,6 +15613,42 @@
           }
         }
       },
+      "GetReceivedEmailResponseAuthentication": {
+        "type": [
+          "null",
+          "object"
+        ],
+        "properties": {
+          "spf": {
+            "$ref": "#/components/schemas/GetReceivedEmailResponseAuthenticationSpf"
+          },
+          "dkim": {
+            "$ref": "#/components/schemas/GetReceivedEmailResponseAuthenticationDkim"
+          },
+          "dmarc": {
+            "$ref": "#/components/schemas/GetReceivedEmailResponseAuthenticationDmarc"
+          }
+        },
+        "description": "The SPF, DKIM and DMARC verdicts for the email, or null for emails received before verdicts were recorded."
+      },
+      "GetReceivedEmailResponseRaw": {
+        "type": [
+          "null",
+          "object"
+        ],
+        "properties": {
+          "download_url": {
+            "type": "string",
+            "description": "A signed URL to the raw message (.eml)."
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When the download URL expires.",
+            "format": "date-time"
+          }
+        },
+        "description": "A signed link to download the raw message, or null when the raw message is not available."
+      },
       "GetReceivedEmailResponseAttachmentsItem": {
         "type": "object",
         "properties": {
@@ -15150,7 +15669,10 @@
             "description": "The MIME type of the attachment."
           },
           "content_id": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The content ID for inline attachments."
           },
           "content_disposition": {
@@ -15187,10 +15709,7 @@
             "example": "sender@example.com"
           },
           "subject": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": "string",
             "description": "The email subject.",
             "example": "Hello World"
           },
@@ -15269,9 +15788,7 @@
             "description": "Array of event types subscribed to."
           },
           "status": {
-            "type": "string",
-            "description": "The status of the webhook.",
-            "example": "enabled"
+            "$ref": "#/components/schemas/ListWebhooksResponseDataItemStatus"
           },
           "created_at": {
             "type": "string",
@@ -15388,7 +15905,10 @@
             "description": "Name of the topic."
           },
           "description": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "A description of the topic."
           },
           "default_subscription": {
@@ -15459,35 +15979,34 @@
             "description": "Name of the topic."
           },
           "description": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Description of the topic."
           },
           "subscription": {
             "$ref": "#/components/schemas/GetContactTopicsResponseSuccessDataItemSubscription"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Timestamp indicating when the topic was created.",
+            "example": "2023-10-06 23:47:56.678\u002B00"
           }
         }
       },
-      "UpdateContactTopicsOptionsTopicsItem": {
+      "AutomationSendEmailStepConfigTemplate": {
+        "required": [
+          "id"
+        ],
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
-            "description": "The ID of the topic."
+            "description": "The ID of the template to send."
           },
-          "subscription": {
-            "$ref": "#/components/schemas/UpdateContactTopicsOptionsTopicsItemSubscription"
-          }
-        }
-      },
-      "UpdateContactTopicsResponseSuccessTopicsItem": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The ID of the topic."
-          },
-          "subscription": {
-            "$ref": "#/components/schemas/UpdateContactTopicsResponseSuccessTopicsItemSubscription"
+          "variables": {
+            "$ref": "#/components/schemas/AutomationSendEmailStepConfigTemplateVariablesProperty"
           }
         }
       },
@@ -15744,14 +16263,20 @@
             "description": "The MIME type of the attachment."
           },
           "content_id": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The content ID for inline attachments."
           },
           "content_disposition": {
             "$ref": "#/components/schemas/ListReceivedEmailsResponseDataItemAttachmentsItemContentDisposition"
           },
           "size": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "description": "Size of the attachment in bytes."
           }
         }
@@ -15761,6 +16286,13 @@
         "items": {
           "$ref": "#/components/schemas/SendEmailRequest"
         }
+      },
+      "ContactsUpdateTopicsRequest": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/UpdateContactTopicsOptionsItem"
+        },
+        "description": "The topic subscriptions to update for the contact."
       },
       "SendEmailRequestHeadersProperty": {
         "type": "object",
@@ -15866,9 +16398,21 @@
         ],
         "description": "The response body returned by the API."
       },
-      "AutomationStepConfigProperty": {
+      "AutomationGenericStepConfigProperty": {
         "type": "object",
-        "description": "Configuration for the step. Shape depends on \u0060type\u0060: - **trigger**: \u0060{ event_name: string }\u0060 - **send_email**: \u0060{ template: { id: string, variables?: object }, subject?: string, from?: string, reply_to?: string, topic_id?: string }\u0060 - **delay**: \u0060{ duration: string }\u0060 \u2014 a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060) - **wait_for_event**: \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 \u2014 \u0060timeout\u0060 is a human-readable duration (e.g. \u0060\u00221 hour\u0022\u0060) - **condition**: A rule tree with \u0060type\u0060 (\u0060rule\u0060, \u0060and\u0060, \u0060or\u0060), \u0060field\u0060, \u0060operator\u0060, and \u0060value\u0060 - **contact_update**: \u0060{ first_name?: string|object, last_name?: string|object, unsubscribed?: boolean|object, properties?: object }\u0060 - **contact_delete**: \u0060{}\u0060 - **add_to_segment**: \u0060{ segment_id: string }\u0060\n"
+        "description": "Configuration for the step. Shape depends on \u0060type\u0060: - **trigger**: \u0060{ event_name: string }\u0060 - **delay**: \u0060{ duration: string }\u0060 \u2014 a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060) - **wait_for_event**: \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 \u2014 \u0060timeout\u0060 is a human-readable duration (e.g. \u0060\u00221 hour\u0022\u0060) - **condition**: A rule tree with \u0060type\u0060 (\u0060rule\u0060, \u0060and\u0060, \u0060or\u0060), \u0060field\u0060, \u0060operator\u0060, and \u0060value\u0060 - **contact_delete**: \u0060{}\u0060 - **add_to_segment**: \u0060{ segment_id: string }\u0060\n"
+      },
+      "AutomationContactUpdateStepConfigPropertiesProperty": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AutomationContactUpdateStepConfigPropertiesAdditionalProperties"
+        },
+        "description": "Contact property values, keyed by property key.",
+        "example": {
+          "plan": {
+            "var": "event.plan"
+          }
+        }
       },
       "AutomationStepResponseConfigProperty": {
         "type": "object",
@@ -16005,78 +16549,182 @@
           "variableName2": 123
         }
       },
+      "AutomationSendEmailStepConfigTemplateVariablesProperty": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/TemplateVariableValue"
+        },
+        "description": "Values for the template variables. Each key is the name of a template variable. Each value is either \u0060{ \u0022var\u0022: \u0022\u003Cpath\u003E\u0022 }\u0060 to read data when the step runs, or a fixed value. A \u0060var\u0060 path must start with \u0060event.\u0060, \u0060contact.\u0060 or \u0060wait_events.\u0060; other paths are rejected with a 422.",
+        "example": {
+          "firstName": {
+            "var": "event.firstName"
+          },
+          "plan": "pro"
+        }
+      },
       "EmailLastEvent": {
-        "enum": [
-          "bounced",
-          "canceled",
-          "clicked",
-          "complained",
-          "delivered",
-          "delivery_delayed",
-          "failed",
-          "opened",
-          "queued",
-          "scheduled",
-          "sent",
-          "suppressed"
-        ],
-        "type": "string",
         "description": "The status of the email.",
         "example": "delivered",
-        "x-ms-enum": {
-          "name": "EmailLastEvent",
-          "modelAsString": false,
-          "values": [
-            {
-              "value": "bounced",
-              "name": "Bounced"
-            },
-            {
-              "value": "canceled",
-              "name": "Canceled"
-            },
-            {
-              "value": "clicked",
-              "name": "Clicked"
-            },
-            {
-              "value": "complained",
-              "name": "Complained"
-            },
-            {
-              "value": "delivered",
-              "name": "Delivered"
-            },
-            {
-              "value": "delivery_delayed",
-              "name": "DeliveryDelayed"
-            },
-            {
-              "value": "failed",
-              "name": "Failed"
-            },
-            {
-              "value": "opened",
-              "name": "Opened"
-            },
-            {
-              "value": "queued",
-              "name": "Queued"
-            },
-            {
-              "value": "scheduled",
-              "name": "Scheduled"
-            },
-            {
-              "value": "sent",
-              "name": "Sent"
-            },
-            {
-              "value": "suppressed",
-              "name": "Suppressed"
+        "anyOf": [
+          {
+            "enum": [
+              "bounced",
+              "canceled",
+              "clicked",
+              "complained",
+              "delivered",
+              "delivery_delayed",
+              "failed",
+              "opened",
+              "queued",
+              "scheduled",
+              "sent",
+              "suppressed"
+            ],
+            "type": "string",
+            "description": "The status of the email.",
+            "example": "delivered",
+            "x-ms-enum": {
+              "name": "EmailLastEvent",
+              "modelAsString": false,
+              "values": [
+                {
+                  "value": "bounced",
+                  "name": "Bounced"
+                },
+                {
+                  "value": "canceled",
+                  "name": "Canceled"
+                },
+                {
+                  "value": "clicked",
+                  "name": "Clicked"
+                },
+                {
+                  "value": "complained",
+                  "name": "Complained"
+                },
+                {
+                  "value": "delivered",
+                  "name": "Delivered"
+                },
+                {
+                  "value": "delivery_delayed",
+                  "name": "DeliveryDelayed"
+                },
+                {
+                  "value": "failed",
+                  "name": "Failed"
+                },
+                {
+                  "value": "opened",
+                  "name": "Opened"
+                },
+                {
+                  "value": "queued",
+                  "name": "Queued"
+                },
+                {
+                  "value": "scheduled",
+                  "name": "Scheduled"
+                },
+                {
+                  "value": "sent",
+                  "name": "Sent"
+                },
+                {
+                  "value": "suppressed",
+                  "name": "Suppressed"
+                }
+              ]
             }
-          ]
-        }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ListEmailsItemLastEvent": {
+        "description": "The status of the email.",
+        "example": "delivered",
+        "anyOf": [
+          {
+            "enum": [
+              "bounced",
+              "canceled",
+              "clicked",
+              "complained",
+              "delivered",
+              "delivery_delayed",
+              "failed",
+              "opened",
+              "queued",
+              "scheduled",
+              "sent",
+              "suppressed"
+            ],
+            "type": "string",
+            "description": "The status of the email.",
+            "example": "delivered",
+            "x-ms-enum": {
+              "name": "ListEmailsItemLastEvent",
+              "modelAsString": false,
+              "values": [
+                {
+                  "value": "bounced",
+                  "name": "Bounced"
+                },
+                {
+                  "value": "canceled",
+                  "name": "Canceled"
+                },
+                {
+                  "value": "clicked",
+                  "name": "Clicked"
+                },
+                {
+                  "value": "complained",
+                  "name": "Complained"
+                },
+                {
+                  "value": "delivered",
+                  "name": "Delivered"
+                },
+                {
+                  "value": "delivery_delayed",
+                  "name": "DeliveryDelayed"
+                },
+                {
+                  "value": "failed",
+                  "name": "Failed"
+                },
+                {
+                  "value": "opened",
+                  "name": "Opened"
+                },
+                {
+                  "value": "queued",
+                  "name": "Queued"
+                },
+                {
+                  "value": "scheduled",
+                  "name": "Scheduled"
+                },
+                {
+                  "value": "sent",
+                  "name": "Sent"
+                },
+                {
+                  "value": "suppressed",
+                  "name": "Suppressed"
+                }
+              ]
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "GetEmailsMetricsResponseDimensionsItem": {
         "enum": [
@@ -16795,6 +17443,52 @@
           }
         ]
       },
+      "GetReceivedEmailResponseHtmlFormat": {
+        "enum": [
+          "data_uri",
+          "cid"
+        ],
+        "type": "string",
+        "description": "How inline images appear in \u0060html\u0060, as base64 \u0060data:\u0060 URIs or as \u0060cid:\u0060 references.",
+        "example": "data_uri",
+        "x-ms-enum": {
+          "name": "GetReceivedEmailResponseHtmlFormat",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "data_uri",
+              "name": "DataUri"
+            },
+            {
+              "value": "cid",
+              "name": "Cid"
+            }
+          ]
+        }
+      },
+      "GetWebhookResponseStatus": {
+        "enum": [
+          "enabled",
+          "disabled"
+        ],
+        "type": "string",
+        "description": "The status of the webhook.",
+        "example": "enabled",
+        "x-ms-enum": {
+          "name": "GetWebhookResponseStatus",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "enabled",
+              "name": "Enabled"
+            },
+            {
+              "value": "disabled",
+              "name": "Disabled"
+            }
+          ]
+        }
+      },
       "UpdateWebhookRequestStatus": {
         "enum": [
           "enabled",
@@ -17099,7 +17793,8 @@
       "CreateContactPropertyOptionsType": {
         "enum": [
           "string",
-          "number"
+          "number",
+          "boolean"
         ],
         "type": "string",
         "description": "The property type.",
@@ -17114,6 +17809,10 @@
             {
               "value": "number",
               "name": "Number"
+            },
+            {
+              "value": "boolean",
+              "name": "Boolean"
             }
           ]
         }
@@ -17202,30 +17901,58 @@
           ]
         }
       },
-      "AutomationStepType": {
+      "SendEmailType": {
+        "enum": [
+          "send_email"
+        ],
+        "type": "string",
+        "description": "The type of automation step.",
+        "x-ms-enum": {
+          "name": "SendEmailType",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "send_email",
+              "name": "SendEmail"
+            }
+          ]
+        }
+      },
+      "ContactUpdateType": {
+        "enum": [
+          "contact_update"
+        ],
+        "type": "string",
+        "description": "The type of automation step.",
+        "x-ms-enum": {
+          "name": "ContactUpdateType",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "contact_update",
+              "name": "ContactUpdate"
+            }
+          ]
+        }
+      },
+      "AutomationGenericStepType": {
         "enum": [
           "trigger",
-          "send_email",
           "delay",
           "wait_for_event",
           "condition",
-          "contact_update",
           "contact_delete",
           "add_to_segment"
         ],
         "type": "string",
         "description": "The type of automation step.",
         "x-ms-enum": {
-          "name": "AutomationStepType",
+          "name": "AutomationGenericStepType",
           "modelAsString": false,
           "values": [
             {
               "value": "trigger",
               "name": "Trigger"
-            },
-            {
-              "value": "send_email",
-              "name": "SendEmail"
             },
             {
               "value": "delay",
@@ -17238,10 +17965,6 @@
             {
               "value": "condition",
               "name": "Condition"
-            },
-            {
-              "value": "contact_update",
-              "name": "ContactUpdate"
             },
             {
               "value": "contact_delete",
@@ -19022,6 +19745,28 @@
           ]
         }
       },
+      "UpdateContactTopicsOptionsItemSubscription": {
+        "enum": [
+          "opt_in",
+          "opt_out"
+        ],
+        "type": "string",
+        "description": "The subscription status (opt_in or opt_out).",
+        "x-ms-enum": {
+          "name": "UpdateContactTopicsOptionsItemSubscription",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "opt_in",
+              "name": "OptIn"
+            },
+            {
+              "value": "opt_out",
+              "name": "OptOut"
+            }
+          ]
+        }
+      },
       "CreateContactOptionsTopicsItemSubscription": {
         "enum": [
           "opt_in",
@@ -19103,6 +19848,132 @@
           }
         ]
       },
+      "GetReceivedEmailResponseAuthenticationSpf": {
+        "enum": [
+          "pass",
+          "fail",
+          "gray",
+          "processing_failed",
+          "disabled",
+          "unknown"
+        ],
+        "type": "string",
+        "description": "The SPF verdict.",
+        "x-ms-enum": {
+          "name": "GetReceivedEmailResponseAuthenticationSpf",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "pass",
+              "name": "Pass"
+            },
+            {
+              "value": "fail",
+              "name": "Fail"
+            },
+            {
+              "value": "gray",
+              "name": "Gray"
+            },
+            {
+              "value": "processing_failed",
+              "name": "ProcessingFailed"
+            },
+            {
+              "value": "disabled",
+              "name": "Disabled"
+            },
+            {
+              "value": "unknown",
+              "name": "Unknown"
+            }
+          ]
+        }
+      },
+      "GetReceivedEmailResponseAuthenticationDkim": {
+        "enum": [
+          "pass",
+          "fail",
+          "gray",
+          "processing_failed",
+          "disabled",
+          "unknown"
+        ],
+        "type": "string",
+        "description": "The DKIM verdict.",
+        "x-ms-enum": {
+          "name": "GetReceivedEmailResponseAuthenticationDkim",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "pass",
+              "name": "Pass"
+            },
+            {
+              "value": "fail",
+              "name": "Fail"
+            },
+            {
+              "value": "gray",
+              "name": "Gray"
+            },
+            {
+              "value": "processing_failed",
+              "name": "ProcessingFailed"
+            },
+            {
+              "value": "disabled",
+              "name": "Disabled"
+            },
+            {
+              "value": "unknown",
+              "name": "Unknown"
+            }
+          ]
+        }
+      },
+      "GetReceivedEmailResponseAuthenticationDmarc": {
+        "enum": [
+          "pass",
+          "fail",
+          "gray",
+          "processing_failed",
+          "disabled",
+          "unknown"
+        ],
+        "type": "string",
+        "description": "The DMARC verdict.",
+        "x-ms-enum": {
+          "name": "GetReceivedEmailResponseAuthenticationDmarc",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "pass",
+              "name": "Pass"
+            },
+            {
+              "value": "fail",
+              "name": "Fail"
+            },
+            {
+              "value": "gray",
+              "name": "Gray"
+            },
+            {
+              "value": "processing_failed",
+              "name": "ProcessingFailed"
+            },
+            {
+              "value": "disabled",
+              "name": "Disabled"
+            },
+            {
+              "value": "unknown",
+              "name": "Unknown"
+            }
+          ]
+        }
+      },
       "GetReceivedEmailResponseAttachmentsItemContentDisposition": {
         "description": "How the attachment should be displayed.",
         "anyOf": [
@@ -19132,6 +20003,29 @@
             "type": "null"
           }
         ]
+      },
+      "ListWebhooksResponseDataItemStatus": {
+        "enum": [
+          "enabled",
+          "disabled"
+        ],
+        "type": "string",
+        "description": "The status of the webhook.",
+        "example": "enabled",
+        "x-ms-enum": {
+          "name": "ListWebhooksResponseDataItemStatus",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "enabled",
+              "name": "Enabled"
+            },
+            {
+              "value": "disabled",
+              "name": "Disabled"
+            }
+          ]
+        }
       },
       "ListWebhookEventsResponseDataItemStatus": {
         "enum": [
@@ -19254,50 +20148,6 @@
           ]
         }
       },
-      "UpdateContactTopicsOptionsTopicsItemSubscription": {
-        "enum": [
-          "opt_in",
-          "opt_out"
-        ],
-        "type": "string",
-        "description": "The subscription status (opt_in or opt_out).",
-        "x-ms-enum": {
-          "name": "UpdateContactTopicsOptionsTopicsItemSubscription",
-          "modelAsString": false,
-          "values": [
-            {
-              "value": "opt_in",
-              "name": "OptIn"
-            },
-            {
-              "value": "opt_out",
-              "name": "OptOut"
-            }
-          ]
-        }
-      },
-      "UpdateContactTopicsResponseSuccessTopicsItemSubscription": {
-        "enum": [
-          "opt_in",
-          "opt_out"
-        ],
-        "type": "string",
-        "description": "The subscription status.",
-        "x-ms-enum": {
-          "name": "UpdateContactTopicsResponseSuccessTopicsItemSubscription",
-          "modelAsString": false,
-          "values": [
-            {
-              "value": "opt_in",
-              "name": "OptIn"
-            },
-            {
-              "value": "opt_out",
-              "name": "OptOut"
-            }
-          ]
-        }
-      },
       "ContactTopicsEventDataTopicsItemSubscription": {
         "enum": [
           "opt_in",
@@ -19377,6 +20227,27 @@
             "type": "null"
           }
         ]
+      },
+      "EmailsGetReceivingHtmlFormatParameter": {
+        "enum": [
+          "data_uri",
+          "cid"
+        ],
+        "type": "string",
+        "x-ms-enum": {
+          "name": "EmailsGetReceivingHtmlFormatParameter",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "data_uri",
+              "name": "DataUri"
+            },
+            {
+              "value": "cid",
+              "name": "Cid"
+            }
+          ]
+        }
       },
       "EmailsMetricsGranularityParameter": {
         "enum": [
@@ -19792,6 +20663,134 @@
             }
           ]
         }
+      },
+      "TemplateVariableValueOneOf3": {
+        "title": "Fixed object",
+        "type": "object",
+        "not": {
+          "required": [
+            "var"
+          ],
+          "properties": {
+            "var": {}
+          }
+        },
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "description": "A fixed object of string, number or boolean values. It must not have a \u0060var\u0060 key."
+      },
+      "TemplateVariableValueFixedArrayItemOneOf2": {
+        "type": "object",
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "AutomationStepAutomationSendEmailStep": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AutomationStep"
+          },
+          {
+            "required": [
+              "key",
+              "type",
+              "config"
+            ],
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "A unique key for this step within the automation graph."
+              },
+              "type": {
+                "$ref": "#/components/schemas/SendEmailType"
+              },
+              "config": {
+                "description": "Configuration for a \u0060send_email\u0060 step.",
+                "$ref": "#/components/schemas/AutomationSendEmailStepConfig"
+              }
+            },
+            "description": "A step that sends an email from a template."
+          }
+        ]
+      },
+      "AutomationStepAutomationContactUpdateStep": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AutomationStep"
+          },
+          {
+            "required": [
+              "key",
+              "type",
+              "config"
+            ],
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "A unique key for this step within the automation graph."
+              },
+              "type": {
+                "$ref": "#/components/schemas/ContactUpdateType"
+              },
+              "config": {
+                "description": "Configuration for a \u0060contact_update\u0060 step. Each field takes a fixed value or a \u0060VariableRef\u0060 (\u0060{ \u0022var\u0022: \u0022\u003Cpath\u003E\u0022 }\u0060 with a path that starts with \u0060event.\u0060, \u0060contact.\u0060 or \u0060wait_events.\u0060).",
+                "$ref": "#/components/schemas/AutomationContactUpdateStepConfig"
+              }
+            },
+            "description": "A step that updates the contact the automation is running for."
+          }
+        ]
+      },
+      "AutomationStepAutomationGenericStep": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AutomationStep"
+          },
+          {
+            "required": [
+              "key",
+              "type",
+              "config"
+            ],
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "A unique key for this step within the automation graph."
+              },
+              "type": {
+                "$ref": "#/components/schemas/AutomationGenericStepType"
+              },
+              "config": {
+                "$ref": "#/components/schemas/AutomationGenericStepConfigProperty"
+              }
+            },
+            "description": "A \u0060trigger\u0060, \u0060delay\u0060, \u0060wait_for_event\u0060, \u0060condition\u0060, \u0060contact_delete\u0060 or \u0060add_to_segment\u0060 step."
+          }
+        ]
       }
     },
     "parameters": {
@@ -20869,26 +21868,77 @@
         }
       }
     },
-    "TemplateVariableInputFallbackValue": {
-      "oneOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "number"
-        },
-        {
-          "type": "boolean"
-        },
-        {
-          "type": "object"
-        },
-        {
-          "type": "array",
-          "items": {}
-        }
+    "UpdateContactTopicsOptions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/UpdateContactTopicsOptionsItem"
+      },
+      "description": "The topic subscriptions to update for the contact."
+    },
+    "AutomationSendEmailStep": {
+      "required": [
+        "key",
+        "type",
+        "config"
       ],
-      "description": "The fallback value of the variable."
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "A unique key for this step within the automation graph."
+        },
+        "type": {
+          "$ref": "#/components/schemas/SendEmailType"
+        },
+        "config": {
+          "description": "Configuration for a \u0060send_email\u0060 step.",
+          "$ref": "#/components/schemas/AutomationSendEmailStepConfig"
+        }
+      },
+      "description": "A step that sends an email from a template."
+    },
+    "AutomationContactUpdateStep": {
+      "required": [
+        "key",
+        "type",
+        "config"
+      ],
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "A unique key for this step within the automation graph."
+        },
+        "type": {
+          "$ref": "#/components/schemas/ContactUpdateType"
+        },
+        "config": {
+          "description": "Configuration for a \u0060contact_update\u0060 step. Each field takes a fixed value or a \u0060VariableRef\u0060 (\u0060{ \u0022var\u0022: \u0022\u003Cpath\u003E\u0022 }\u0060 with a path that starts with \u0060event.\u0060, \u0060contact.\u0060 or \u0060wait_events.\u0060).",
+          "$ref": "#/components/schemas/AutomationContactUpdateStepConfig"
+        }
+      },
+      "description": "A step that updates the contact the automation is running for."
+    },
+    "AutomationGenericStep": {
+      "required": [
+        "key",
+        "type",
+        "config"
+      ],
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "A unique key for this step within the automation graph."
+        },
+        "type": {
+          "$ref": "#/components/schemas/AutomationGenericStepType"
+        },
+        "config": {
+          "$ref": "#/components/schemas/AutomationGenericStepConfigProperty"
+        }
+      },
+      "description": "A \u0060trigger\u0060, \u0060delay\u0060, \u0060wait_for_event\u0060, \u0060condition\u0060, \u0060contact_delete\u0060 or \u0060add_to_segment\u0060 step."
     },
     "EmailBouncedEventDataAllOf2": {
       "required": [
@@ -21066,9 +22116,21 @@
       ],
       "description": "The response body returned by the API."
     },
-    "AutomationStepConfig": {
+    "AutomationGenericStepConfig": {
       "type": "object",
-      "description": "Configuration for the step. Shape depends on \u0060type\u0060: - **trigger**: \u0060{ event_name: string }\u0060 - **send_email**: \u0060{ template: { id: string, variables?: object }, subject?: string, from?: string, reply_to?: string, topic_id?: string }\u0060 - **delay**: \u0060{ duration: string }\u0060 \u2014 a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060) - **wait_for_event**: \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 \u2014 \u0060timeout\u0060 is a human-readable duration (e.g. \u0060\u00221 hour\u0022\u0060) - **condition**: A rule tree with \u0060type\u0060 (\u0060rule\u0060, \u0060and\u0060, \u0060or\u0060), \u0060field\u0060, \u0060operator\u0060, and \u0060value\u0060 - **contact_update**: \u0060{ first_name?: string|object, last_name?: string|object, unsubscribed?: boolean|object, properties?: object }\u0060 - **contact_delete**: \u0060{}\u0060 - **add_to_segment**: \u0060{ segment_id: string }\u0060\n"
+      "description": "Configuration for the step. Shape depends on \u0060type\u0060: - **trigger**: \u0060{ event_name: string }\u0060 - **delay**: \u0060{ duration: string }\u0060 \u2014 a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060) - **wait_for_event**: \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 \u2014 \u0060timeout\u0060 is a human-readable duration (e.g. \u0060\u00221 hour\u0022\u0060) - **condition**: A rule tree with \u0060type\u0060 (\u0060rule\u0060, \u0060and\u0060, \u0060or\u0060), \u0060field\u0060, \u0060operator\u0060, and \u0060value\u0060 - **contact_delete**: \u0060{}\u0060 - **add_to_segment**: \u0060{ segment_id: string }\u0060\n"
+    },
+    "AutomationContactUpdateStepConfigProperties": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/components/schemas/AutomationContactUpdateStepConfigPropertiesAdditionalProperties"
+      },
+      "description": "Contact property values, keyed by property key.",
+      "example": {
+        "plan": {
+          "var": "event.plan"
+        }
+      }
     },
     "AutomationStepResponseConfig": {
       "type": "object",
@@ -21164,6 +22226,19 @@
       "description": "Custom headers to add to the email. The \u0060In-Reply-To\u0060, \u0060References\u0060 and \u0060Reply-To\u0060 headers are set by Resend and cannot be set here. Sending one of them, in any letter case, returns a 422. Header names cannot be empty, and names and values cannot contain line breaks or null characters, or the request returns a 422. \u0060null\u0060 means no custom headers.",
       "example": {
         "X-Ticket-Id": "4821"
+      }
+    },
+    "AutomationSendEmailStepConfigTemplateVariables": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/components/schemas/TemplateVariableValue"
+      },
+      "description": "Values for the template variables. Each key is the name of a template variable. Each value is either \u0060{ \u0022var\u0022: \u0022\u003Cpath\u003E\u0022 }\u0060 to read data when the step runs, or a fixed value. A \u0060var\u0060 path must start with \u0060event.\u0060, \u0060contact.\u0060 or \u0060wait_events.\u0060; other paths are rejected with a 422.",
+      "example": {
+        "firstName": {
+          "var": "event.firstName"
+        },
+        "plan": "pro"
       }
     },
     "EmailsSendBatchRequest": {

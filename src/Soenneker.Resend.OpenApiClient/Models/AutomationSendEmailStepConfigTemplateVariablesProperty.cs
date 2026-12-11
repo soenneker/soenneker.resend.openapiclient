@@ -7,10 +7,11 @@ using System.IO;
 using System;
 namespace Soenneker.Resend.OpenApiClient.Models
 {
+    /// <summary>
+    /// Values for the template variables. Each key is the name of a template variable. Each value is either `{ &quot;var&quot;: &quot;&lt;path&gt;&quot; }` to read data when the step runs, or a fixed value. A `var` path must start with `event.`, `contact.` or `wait_events.`; other paths are rejected with a 422.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
-    public partial class TemplateVariableFallbackValueMember1 : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
+    public partial class AutomationSendEmailStepConfigTemplateVariablesProperty : IAdditionalDataHolder, IParsable
     , global::Soenneker.OpenApi.Generated.IOpenApiExplicitNulls {
         // Track explicitly assigned nulls separately from absent properties.
         private global::System.Collections.Generic.HashSet<string> _explicitNullProperties = null!;
@@ -22,21 +23,21 @@ namespace Soenneker.Resend.OpenApiClient.Models
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>
-        /// Instantiates a new <see cref="global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValueMember1"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Soenneker.Resend.OpenApiClient.Models.AutomationSendEmailStepConfigTemplateVariablesProperty"/> and sets the default values.
         /// </summary>
-        public TemplateVariableFallbackValueMember1()
+        public AutomationSendEmailStepConfigTemplateVariablesProperty()
         {
             AdditionalData = new Dictionary<string, object>();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValueMember1"/></returns>
+        /// <returns>A <see cref="global::Soenneker.Resend.OpenApiClient.Models.AutomationSendEmailStepConfigTemplateVariablesProperty"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValueMember1 CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Soenneker.Resend.OpenApiClient.Models.AutomationSendEmailStepConfigTemplateVariablesProperty CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return global::Soenneker.OpenApi.Generated.OpenApiNullTracking.Capture(new global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValueMember1(), parseNode);
+            return global::Soenneker.OpenApi.Generated.OpenApiNullTracking.Capture(new global::Soenneker.Resend.OpenApiClient.Models.AutomationSendEmailStepConfigTemplateVariablesProperty(), parseNode);
         }
         /// <summary>
         /// The deserialization information for the current model

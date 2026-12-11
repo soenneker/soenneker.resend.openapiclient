@@ -55,16 +55,16 @@ namespace Soenneker.Resend.OpenApiClient.Contacts.Item.Topics
         /// Update topics for a contact
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.Resend.OpenApiClient.Models.UpdateContactTopicsResponseSuccess"/></returns>
-        /// <param name="body">The request body</param>
+        /// <param name="body">The topic subscriptions to update for the contact.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Soenneker.Resend.OpenApiClient.Models.UpdateContactTopicsResponseSuccess?> PatchAsync(global::Soenneker.Resend.OpenApiClient.Models.UpdateContactTopicsOptions body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.Resend.OpenApiClient.Models.UpdateContactTopicsResponseSuccess?> PatchAsync(List<global::Soenneker.Resend.OpenApiClient.Models.UpdateContactTopicsOptionsItem> body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Soenneker.Resend.OpenApiClient.Models.UpdateContactTopicsResponseSuccess> PatchAsync(global::Soenneker.Resend.OpenApiClient.Models.UpdateContactTopicsOptions body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.Resend.OpenApiClient.Models.UpdateContactTopicsResponseSuccess> PatchAsync(List<global::Soenneker.Resend.OpenApiClient.Models.UpdateContactTopicsOptionsItem> body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -94,15 +94,15 @@ namespace Soenneker.Resend.OpenApiClient.Contacts.Item.Topics
         /// Update topics for a contact
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">The request body</param>
+        /// <param name="body">The topic subscriptions to update for the contact.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPatchRequestInformation(global::Soenneker.Resend.OpenApiClient.Models.UpdateContactTopicsOptions body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(List<global::Soenneker.Resend.OpenApiClient.Models.UpdateContactTopicsOptionsItem> body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPatchRequestInformation(global::Soenneker.Resend.OpenApiClient.Models.UpdateContactTopicsOptions body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(List<global::Soenneker.Resend.OpenApiClient.Models.UpdateContactTopicsOptionsItem> body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));

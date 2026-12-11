@@ -37,7 +37,7 @@ namespace Soenneker.Resend.OpenApiClient.Models
         public global::Soenneker.Resend.OpenApiClient.Models.CreateContactPropertyOptionsFallbackValue FallbackValue { get => _explicitNullValueFallbackValue; set { _explicitNullValueFallbackValue = value; AdditionalData?.Remove("fallback_value"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("fallback_value"); else _explicitNullProperties?.Remove("fallback_value"); } }
         private global::Soenneker.Resend.OpenApiClient.Models.CreateContactPropertyOptionsFallbackValue _explicitNullValueFallbackValue = default!;
 #endif
-        /// <summary>The property key. Max length is 50 characters. Only alphanumeric characters and underscores are allowed.</summary>
+        /// <summary>The property key. Max length is 50 characters. Only alphanumeric characters and underscores are allowed. The keys `first_name`, `last_name`, `email`, `unsubscribed`, `created_at` and `updated_at` are reserved.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Key { get => _explicitNullValueKey; set { _explicitNullValueKey = value; AdditionalData?.Remove("key"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("key"); else _explicitNullProperties?.Remove("key"); } }

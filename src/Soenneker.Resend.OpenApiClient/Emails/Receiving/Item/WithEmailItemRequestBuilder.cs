@@ -28,7 +28,7 @@ namespace Soenneker.Resend.OpenApiClient.Emails.Receiving.Item
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public WithEmailItemRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/emails/receiving/{emailId}", pathParameters)
+        public WithEmailItemRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/emails/receiving/{emailId}{?html_format*}", pathParameters)
         {
         }
         /// <summary>
@@ -36,7 +36,7 @@ namespace Soenneker.Resend.OpenApiClient.Emails.Receiving.Item
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public WithEmailItemRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/emails/receiving/{emailId}", rawUrl)
+        public WithEmailItemRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/emails/receiving/{emailId}{?html_format*}", rawUrl)
         {
         }
         /// <summary>
@@ -47,11 +47,11 @@ namespace Soenneker.Resend.OpenApiClient.Emails.Receiving.Item
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponse?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponse?> GetAsync(Action<RequestConfiguration<global::Soenneker.Resend.OpenApiClient.Emails.Receiving.Item.WithEmailItemRequestBuilder.WithEmailItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponse> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Soenneker.Resend.OpenApiClient.Models.GetReceivedEmailResponse> GetAsync(Action<RequestConfiguration<global::Soenneker.Resend.OpenApiClient.Emails.Receiving.Item.WithEmailItemRequestBuilder.WithEmailItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -64,11 +64,11 @@ namespace Soenneker.Resend.OpenApiClient.Emails.Receiving.Item
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Soenneker.Resend.OpenApiClient.Emails.Receiving.Item.WithEmailItemRequestBuilder.WithEmailItemRequestBuilderGetQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Soenneker.Resend.OpenApiClient.Emails.Receiving.Item.WithEmailItemRequestBuilder.WithEmailItemRequestBuilderGetQueryParameters>> requestConfiguration = default)
         {
 #endif
             var requestInfo = new RequestInformation(Method.GET, UrlTemplate, PathParameters);
@@ -84,6 +84,16 @@ namespace Soenneker.Resend.OpenApiClient.Emails.Receiving.Item
         public global::Soenneker.Resend.OpenApiClient.Emails.Receiving.Item.WithEmailItemRequestBuilder WithUrl(string rawUrl)
         {
             return new global::Soenneker.Resend.OpenApiClient.Emails.Receiving.Item.WithEmailItemRequestBuilder(rawUrl, RequestAdapter);
+        }
+        /// <summary>
+        /// Retrieve a single received email
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class WithEmailItemRequestBuilderGetQueryParameters 
+        {
+            /// <summary>How inline images appear in `html`. `data_uri` embeds them as base64 `data:` URIs. `cid` keeps the `cid:` references, which match the `content_id` of the attachments. Check `html_format` in the response for the form the API returned.</summary>
+            [QueryParameter("html_format")]
+            public global::Soenneker.Resend.OpenApiClient.Models.EmailsGetReceivingHtmlFormatParameter? HtmlFormat { get; set; }
         }
     }
 }

@@ -3,17 +3,18 @@ using System.Runtime.Serialization;
 using System;
 namespace Soenneker.Resend.OpenApiClient.Models
 {
-    /// <summary>The subscription status.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public enum UpdateContactTopicsResponseSuccessTopicsItemSubscription
+    #pragma warning disable CS1591
+    public enum EmailsGetReceivingHtmlFormatParameter
+    #pragma warning restore CS1591
     {
-        [EnumMember(Value = "opt_in")]
+        [EnumMember(Value = "data_uri")]
         #pragma warning disable CS1591
-        OptIn,
+        DataUri,
         #pragma warning restore CS1591
-        [EnumMember(Value = "opt_out")]
+        [EnumMember(Value = "cid")]
         #pragma warning disable CS1591
-        OptOut,
+        Cid,
         #pragma warning restore CS1591
     }
 }

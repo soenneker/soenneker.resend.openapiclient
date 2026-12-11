@@ -30,12 +30,12 @@ namespace Soenneker.Resend.OpenApiClient.Models
         /// <summary>The fallback value of the variable.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValue? FallbackValue { get => _explicitNullValueFallbackValue; set { _explicitNullValueFallbackValue = value; AdditionalData?.Remove("fallback_value"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("fallback_value"); else _explicitNullProperties?.Remove("fallback_value"); } }
-        private global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValue? _explicitNullValueFallbackValue = default!;
+        public global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValue? FallbackValue { get => _explicitNullValueFallbackValue; set { _explicitNullValueFallbackValue = value; AdditionalData?.Remove("fallback_value"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("fallback_value"); else _explicitNullProperties?.Remove("fallback_value"); } }
+        private global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValue? _explicitNullValueFallbackValue = default!;
 #nullable restore
 #else
-        public global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValue FallbackValue { get => _explicitNullValueFallbackValue; set { _explicitNullValueFallbackValue = value; AdditionalData?.Remove("fallback_value"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("fallback_value"); else _explicitNullProperties?.Remove("fallback_value"); } }
-        private global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValue _explicitNullValueFallbackValue = default!;
+        public global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValue FallbackValue { get => _explicitNullValueFallbackValue; set { _explicitNullValueFallbackValue = value; AdditionalData?.Remove("fallback_value"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("fallback_value"); else _explicitNullProperties?.Remove("fallback_value"); } }
+        private global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValue _explicitNullValueFallbackValue = default!;
 #endif
         /// <summary>The key of the variable.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -75,7 +75,7 @@ namespace Soenneker.Resend.OpenApiClient.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "fallback_value", n => { FallbackValue = n.GetObjectValue<global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValue>(global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValue.CreateFromDiscriminatorValue); } },
+                { "fallback_value", n => { FallbackValue = n.GetObjectValue<global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValue>(global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValue.CreateFromDiscriminatorValue); } },
                 { "key", n => { Key = n.GetStringValue(); } },
                 { "type", n => { var parsed = n.GetEnumValue<global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputType>(); if (parsed == null && n.GetStringValue() is string unknown) { _explicitNullValueType = default; _explicitNullProperties?.Remove("type"); AdditionalData["type"] = unknown; } else { Type = parsed; AdditionalData.Remove("type"); } } },
             };
@@ -87,7 +87,7 @@ namespace Soenneker.Resend.OpenApiClient.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValue>("fallback_value", FallbackValue);
+            writer.WriteObjectValue<global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValue>("fallback_value", FallbackValue);
             writer.WriteStringValue("key", Key);
             writer.WriteEnumValue<global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputType>("type", Type);
             if (_explicitNullProperties != null) foreach (string name in _explicitNullProperties) writer.WriteNullValue(name);

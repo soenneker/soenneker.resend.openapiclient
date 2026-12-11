@@ -8,10 +8,10 @@ using System;
 namespace Soenneker.Resend.OpenApiClient.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="bool"/>, <see cref="double"/>, <see cref="global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValueMember1"/>, <see cref="global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValueMember2"/>, <see cref="string"/>
+    /// Composed type wrapper for classes <see cref="bool"/>, <see cref="double"/>, <see cref="global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValueMember1"/>, <see cref="global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValueMember2"/>, <see cref="string"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class TemplateVariableFallbackValue : IComposedTypeWrapper, IParsable
+    public partial class TemplateVariableInputFallbackValue : IComposedTypeWrapper, IParsable
     , global::Microsoft.Kiota.Abstractions.Serialization.IAdditionalDataHolder {
         // Preserve ambiguous union payloads without inventing a discriminator.
         /// <summary>The complete payload when no unique typed union branch can be selected.</summary>
@@ -30,32 +30,32 @@ namespace Soenneker.Resend.OpenApiClient.Models
 #else
         public string String { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValueMember1"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValueMember1"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValueMember1? TemplateVariableFallbackValueMember1 { get; set; }
+        public global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValueMember1? TemplateVariableInputFallbackValueMember1 { get; set; }
 #nullable restore
 #else
-        public global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValueMember1 TemplateVariableFallbackValueMember1 { get; set; }
+        public global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValueMember1 TemplateVariableInputFallbackValueMember1 { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValueMember2"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValueMember2"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValueMember2? TemplateVariableFallbackValueMember2 { get; set; }
+        public global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValueMember2? TemplateVariableInputFallbackValueMember2 { get; set; }
 #nullable restore
 #else
-        public global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValueMember2 TemplateVariableFallbackValueMember2 { get; set; }
+        public global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValueMember2 TemplateVariableInputFallbackValueMember2 { get; set; }
 #endif
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValue"/></returns>
+        /// <returns>A <see cref="global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValue"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValue CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValue CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
             var mappingValue = parseNode.GetChildNode("")?.GetStringValue();
-            var result = new global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValue();
+            var result = new global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValue();
             if(parseNode.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue) is global::Microsoft.Kiota.Abstractions.Serialization.UntypedBoolean && parseNode.GetBoolValue() is bool booleanValue)
             {
                 result.Boolean = booleanValue;
@@ -70,7 +70,7 @@ namespace Soenneker.Resend.OpenApiClient.Models
             }
             
             var unionPayload = parseNode.GetObjectValue<global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode>(global::Microsoft.Kiota.Abstractions.Serialization.UntypedNode.CreateFromDiscriminatorValue);
-            if (result.Boolean == null && result.Double == null && result.String == null && result.TemplateVariableFallbackValueMember1 == null && result.TemplateVariableFallbackValueMember2 == null) result.UnrecognizedValue = unionPayload;
+            if (result.Boolean == null && result.Double == null && result.String == null && result.TemplateVariableInputFallbackValueMember1 == null && result.TemplateVariableInputFallbackValueMember2 == null) result.UnrecognizedValue = unionPayload;
 return result;
         }
         /// <summary>
@@ -81,13 +81,13 @@ return result;
         {
             if (UnrecognizedValue is global::Microsoft.Kiota.Abstractions.Serialization.UntypedObject rawFields) { var fields = new global::System.Collections.Generic.Dictionary<string, global::System.Action<IParseNode>>(); foreach (var entry in rawFields.GetValue()) fields[entry.Key] = _ => { }; return fields; }
 
-            if(TemplateVariableFallbackValueMember1 != null)
+            if(TemplateVariableInputFallbackValueMember1 != null)
             {
-                return TemplateVariableFallbackValueMember1.GetFieldDeserializers();
+                return TemplateVariableInputFallbackValueMember1.GetFieldDeserializers();
             }
-            else if(TemplateVariableFallbackValueMember2 != null)
+            else if(TemplateVariableInputFallbackValueMember2 != null)
             {
-                return TemplateVariableFallbackValueMember2.GetFieldDeserializers();
+                return TemplateVariableInputFallbackValueMember2.GetFieldDeserializers();
             }
             return new Dictionary<string, Action<IParseNode>>();
         }
@@ -98,18 +98,18 @@ return result;
         public virtual void Serialize(ISerializationWriter writer)
         {
             if (global::System.Object.ReferenceEquals(writer, null)) throw new global::System.ArgumentNullException(nameof(writer));
-            if (Boolean == null && Double == null && String == null && TemplateVariableFallbackValueMember1 == null && TemplateVariableFallbackValueMember2 == null) { if (UnrecognizedValue is global::Microsoft.Kiota.Abstractions.Serialization.UntypedObject rawObject) writer.WriteObjectValue(null, new global::Soenneker.OpenApi.Generated.OpenApiUnionAdditionalData(AdditionalData, rawObject)); else if (UnrecognizedValue != null) writer.WriteObjectValue(null, UnrecognizedValue); else if (AdditionalData.Count > 0) writer.WriteObjectValue(null, new global::Soenneker.OpenApi.Generated.OpenApiUnionAdditionalData(AdditionalData)); else writer.WriteNullValue(null); return; }
+            if (Boolean == null && Double == null && String == null && TemplateVariableInputFallbackValueMember1 == null && TemplateVariableInputFallbackValueMember2 == null) { if (UnrecognizedValue is global::Microsoft.Kiota.Abstractions.Serialization.UntypedObject rawObject) writer.WriteObjectValue(null, new global::Soenneker.OpenApi.Generated.OpenApiUnionAdditionalData(AdditionalData, rawObject)); else if (UnrecognizedValue != null) writer.WriteObjectValue(null, UnrecognizedValue); else if (AdditionalData.Count > 0) writer.WriteObjectValue(null, new global::Soenneker.OpenApi.Generated.OpenApiUnionAdditionalData(AdditionalData)); else writer.WriteNullValue(null); return; }
 
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            if(TemplateVariableFallbackValueMember1 != null)
+            if(TemplateVariableInputFallbackValueMember1 != null)
             {
-                if (TemplateVariableFallbackValueMember1 is global::Microsoft.Kiota.Abstractions.Serialization.IAdditionalDataHolder unionData) foreach (var entry in AdditionalData) unionData.AdditionalData[entry.Key] = entry.Value;
-                writer.WriteObjectValue<global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValueMember1>(null, TemplateVariableFallbackValueMember1);
+                if (TemplateVariableInputFallbackValueMember1 is global::Microsoft.Kiota.Abstractions.Serialization.IAdditionalDataHolder unionData) foreach (var entry in AdditionalData) unionData.AdditionalData[entry.Key] = entry.Value;
+                writer.WriteObjectValue<global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValueMember1>(null, TemplateVariableInputFallbackValueMember1);
             }
-            else if(TemplateVariableFallbackValueMember2 != null)
+            else if(TemplateVariableInputFallbackValueMember2 != null)
             {
-                if (TemplateVariableFallbackValueMember2 is global::Microsoft.Kiota.Abstractions.Serialization.IAdditionalDataHolder unionData) foreach (var entry in AdditionalData) unionData.AdditionalData[entry.Key] = entry.Value;
-                writer.WriteObjectValue<global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableFallbackValueMember2>(null, TemplateVariableFallbackValueMember2);
+                if (TemplateVariableInputFallbackValueMember2 is global::Microsoft.Kiota.Abstractions.Serialization.IAdditionalDataHolder unionData) foreach (var entry in AdditionalData) unionData.AdditionalData[entry.Key] = entry.Value;
+                writer.WriteObjectValue<global::Soenneker.Resend.OpenApiClient.Models.TemplateVariableInputFallbackValueMember2>(null, TemplateVariableInputFallbackValueMember2);
             }
             else if(Boolean != null)
             {
