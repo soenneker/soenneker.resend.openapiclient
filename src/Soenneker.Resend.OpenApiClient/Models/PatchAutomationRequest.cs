@@ -50,7 +50,7 @@ namespace Soenneker.Resend.OpenApiClient.Models
         public string Name { get => _explicitNullValueName; set { _explicitNullValueName = value; AdditionalData?.Remove("name"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("name"); else _explicitNullProperties?.Remove("name"); } }
         private string _explicitNullValueName = default!;
 #endif
-        /// <summary>The status of the automation.</summary>
+        /// <summary>The status of the automation. Setting `enabled` checks the send email steps first.</summary>
         public global::Soenneker.Resend.OpenApiClient.Models.PatchAutomationRequestStatus? Status { get => _explicitNullValueStatus; set { _explicitNullValueStatus = value; AdditionalData?.Remove("status"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("status"); else _explicitNullProperties?.Remove("status"); } }
         private global::Soenneker.Resend.OpenApiClient.Models.PatchAutomationRequestStatus? _explicitNullValueStatus = default!;
         /// <summary>The steps that compose the automation workflow. Must be provided together with `connections`.</summary>

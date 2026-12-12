@@ -978,6 +978,39 @@
         }
       }
     },
+    "/domains/{domainId}/connect-link": {
+      "get": {
+        "tags": [
+          "Domains"
+        ],
+        "summary": "Retrieve a Domain Connect link",
+        "description": "Returns a Domain Connect link for a domain. The link opens the domain\u0027s DNS provider, where the domain owner signs in and approves the records Resend needs. When Domain Connect can\u0027t set up the domain at its DNS provider, the response has \u0060supported: false\u0060 and no links.",
+        "operationId": "DomainsGetConnectLink",
+        "parameters": [
+          {
+            "name": "domainId",
+            "in": "path",
+            "description": "The ID of the domain.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainConnectLinkResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/domains/claim": {
       "post": {
         "tags": [
@@ -1507,6 +1540,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PublishTemplateResponseSuccess"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The ID or alias is not valid, the template has no HTML or has broken syntax, or the new version would break a live automation (enabled, or draining with runs in progress) that sends it. Only new problems block. Nothing is published.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "name": "validation_error",
+                  "statusCode": 422,
+                  "message": "This template version would break 1 live automation. \u0022Welcome series\u0022 (c9b16d4f-ba6c-4e2e-b044-6bf4404e57fd), step \u0022send_welcome\u0022: The template variable \u0022MANAGE_EMAIL_URL\u0022 has no fallback value and is not set in the step."
                 }
               }
             }
@@ -3784,6 +3832,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PatchAutomationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body or graph is not valid, a step uses a segment, topic, contact property or template that can\u0027t be used, the graph is edited while the automation is enabled, or turning on a \u0060disabled\u0060 or \u0060draining\u0060 automation would make a send email step fail. Nothing changes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "name": "validation_error",
+                  "statusCode": 422,
+                  "message": "Step \u0022send_welcome\u0022: The template variable \u0022MANAGE_EMAIL_URL\u0022 has no fallback value and is not set in the step."
                 }
               }
             }
@@ -6959,6 +7022,54 @@
           }
         }
       },
+      "DomainConnectLinkResponse": {
+        "required": [
+          "object",
+          "supported"
+        ],
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "description": "The type of object.",
+            "example": "connect_link"
+          },
+          "supported": {
+            "type": "boolean",
+            "description": "Whether Domain Connect can set up the domain at its DNS provider.",
+            "example": true
+          },
+          "dns_provider": {
+            "type": "string",
+            "description": "The name of the domain\u0027s DNS provider. Only present when \u0060supported\u0060 is \u0060true\u0060.",
+            "example": "Cloudflare"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainConnectLink"
+            },
+            "description": "The Domain Connect links. Only present when \u0060supported\u0060 is \u0060true\u0060."
+          }
+        }
+      },
+      "DomainConnectLink": {
+        "required": [
+          "purpose",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "$ref": "#/components/schemas/DomainConnectLinkPurpose"
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL that opens the DNS provider to approve the records.",
+            "example": "https://dash.cloudflare.com/domainconnect/v2/domainTemplates/providers/resend.com/services/mail-send-and-receive-hybrid/apply?domain=example.com"
+          }
+        }
+      },
       "ListDomainsResponse": {
         "type": "object",
         "properties": {
@@ -9040,6 +9151,25 @@
           }
         },
         "description": "Returned when a resource can\u0027t be changed or deleted because other resources still use it."
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "description": "The HTTP status code.",
+            "example": 422
+          },
+          "name": {
+            "$ref": "#/components/schemas/ValidationErrorName"
+          },
+          "message": {
+            "type": "string",
+            "description": "Explains what is wrong with the request.",
+            "example": "Step \u0022send_welcome\u0022: The template variable \u0022MANAGE_EMAIL_URL\u0022 has no fallback value and is not set in the step."
+          }
+        },
+        "description": "Returned when the request is well formed but can\u0027t be processed as sent."
       },
       "PublishTemplateResponseSuccess": {
         "type": "object",
@@ -17290,6 +17420,29 @@
           }
         ]
       },
+      "DomainConnectLinkPurpose": {
+        "enum": [
+          "mail",
+          "tracking"
+        ],
+        "type": "string",
+        "description": "What the link sets up. \u0060mail\u0060 adds the domain\u0027s DNS records. \u0060tracking\u0060 allows the SSL certificate for the domain\u0027s tracking subdomain.",
+        "example": "mail",
+        "x-ms-enum": {
+          "name": "DomainConnectLinkPurpose",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "mail",
+              "name": "Mail"
+            },
+            {
+              "value": "tracking",
+              "name": "Tracking"
+            }
+          ]
+        }
+      },
       "ListDomainsItemStatus": {
         "enum": [
           "pending",
@@ -17676,6 +17829,23 @@
             {
               "value": "resource_in_use",
               "name": "ResourceInUse"
+            }
+          ]
+        }
+      },
+      "ValidationErrorName": {
+        "enum": [
+          "validation_error"
+        ],
+        "type": "string",
+        "description": "The error name.",
+        "x-ms-enum": {
+          "name": "ValidationErrorName",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "validation_error",
+              "name": "ValidationError"
             }
           ]
         }
@@ -18148,7 +18318,7 @@
           "disabled"
         ],
         "type": "string",
-        "description": "The status of the automation.",
+        "description": "The status of the automation. Setting \u0060enabled\u0060 checks the send email steps first.",
         "x-ms-enum": {
           "name": "PatchAutomationRequestStatus",
           "modelAsString": false,

@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Soenneker.Resend.OpenApiClient.Models
 {
-    /// <summary>The status of the automation.</summary>
+    /// <summary>The status of the automation. Setting `enabled` checks the send email steps first.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum PatchAutomationRequestStatus
     {
