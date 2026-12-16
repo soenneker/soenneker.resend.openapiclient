@@ -61,7 +61,7 @@ namespace Soenneker.Resend.OpenApiClient.Models
         public string Name { get => _explicitNullValueName; set { _explicitNullValueName = value; AdditionalData?.Remove("name"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("name"); else _explicitNullProperties?.Remove("name"); } }
         private string _explicitNullValueName = default!;
 #endif
-        /// <summary>The current status of the automation.</summary>
+        /// <summary>The current status of the automation.- `enabled`: the automation is on, and new runs start when its trigger event is received.- `disabled`: the automation is off, and no runs start or are in progress.- `draining`: the automation was stopped while runs were in progress. No new runs start, the running ones finish, and it becomes `disabled` when its last run ends.</summary>
         public global::Soenneker.Resend.OpenApiClient.Models.AutomationListItemStatus? Status { get => _explicitNullValueStatus; set { _explicitNullValueStatus = value; AdditionalData?.Remove("status"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("status"); else _explicitNullProperties?.Remove("status"); } }
         private global::Soenneker.Resend.OpenApiClient.Models.AutomationListItemStatus? _explicitNullValueStatus = default!;
         /// <summary>The date and time the automation was last updated.</summary>

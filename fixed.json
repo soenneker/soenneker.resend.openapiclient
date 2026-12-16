@@ -3734,7 +3734,7 @@
           {
             "name": "status",
             "in": "query",
-            "description": "Filter automations by status.",
+            "description": "Filter automations by status.\n\n- \u0060enabled\u0060: the automation is on, and new runs start when its trigger event is received.\n- \u0060disabled\u0060: the automation is off, and no runs start or are in progress.\n- \u0060draining\u0060: the automation was stopped while runs were in progress. No new runs start, the running ones finish, and it becomes \u0060disabled\u0060 when its last run ends.\n",
             "schema": {
               "$ref": "#/components/schemas/AutomationsListStatusParameter"
             }
@@ -7528,8 +7528,8 @@
           "audience_id": {
             "type": "string",
             "description": "Unique identifier of the audience to which the contact belongs.",
-            "example": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
-            "deprecated": true
+            "deprecated": true,
+            "example": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
           }
         }
       },
@@ -8550,7 +8550,11 @@
             "items": {
               "type": "string"
             },
-            "description": "Array of event types subscribed to."
+            "description": "Array of event types subscribed to.",
+            "example": [
+              "email.sent",
+              "email.delivered"
+            ]
           },
           "status": {
             "$ref": "#/components/schemas/GetWebhookResponseStatus"
@@ -13458,7 +13462,10 @@
             "items": {
               "type": "string"
             },
-            "description": "The recipients. \u0060null\u0060 or empty when no recipients are set."
+            "description": "The recipients. \u0060null\u0060 or empty when no recipients are set.",
+            "example": [
+              "ada@example.org"
+            ]
           },
           "cc": {
             "type": "array",
@@ -13581,7 +13588,10 @@
             "items": {
               "type": "string"
             },
-            "description": "The recipients. \u0060null\u0060 or empty when no recipients are set."
+            "description": "The recipients. \u0060null\u0060 or empty when no recipients are set.",
+            "example": [
+              "ada@example.org"
+            ]
           },
           "cc": {
             "type": "array",
@@ -14117,7 +14127,10 @@
             "items": {
               "type": "string"
             },
-            "description": "The recipients."
+            "description": "The recipients.",
+            "example": [
+              "steve@acme.com"
+            ]
           },
           "cc": {
             "type": "array",
@@ -15164,7 +15177,10 @@
             "type": "null"
           }
         ],
-        "description": "CC recipient email address. For multiple addresses, send as an array of strings. Without \u0060reply_all\u0060, the reply copies only these addresses. With \u0060reply_all\u0060, these addresses are merged with the copied recipients, without duplicates. \u0060cc\u0060 and \u0060bcc\u0060 combined must be fewer than 50 addresses. After the \u0060to\u0060 recipients are added, the reply cannot exceed 50 recipients. Each address is \u0060email@example.com\u0060 or \u0060Name \u003Cemail@example.com\u003E\u0060. An address that is not valid returns a 422."
+        "description": "CC recipient email address. For multiple addresses, send as an array of strings. Without \u0060reply_all\u0060, the reply copies only these addresses. With \u0060reply_all\u0060, these addresses are merged with the copied recipients, without duplicates. \u0060cc\u0060 and \u0060bcc\u0060 combined must be fewer than 50 addresses. After the \u0060to\u0060 recipients are added, the reply cannot exceed 50 recipients. Each address is \u0060email@example.com\u0060 or \u0060Name \u003Cemail@example.com\u003E\u0060. An address that is not valid returns a 422.",
+        "example": [
+          "billing@acme.com"
+        ]
       },
       "ReplyInboxThreadEmailOptionsBcc": {
         "oneOf": [
@@ -15182,7 +15198,10 @@
             "type": "null"
           }
         ],
-        "description": "BCC recipient email address. For multiple addresses, send as an array of strings. BCC recipients of the original message are never copied. Each address is \u0060email@example.com\u0060 or \u0060Name \u003Cemail@example.com\u003E\u0060. An address that is not valid returns a 422."
+        "description": "BCC recipient email address. For multiple addresses, send as an array of strings. BCC recipients of the original message are never copied. Each address is \u0060email@example.com\u0060 or \u0060Name \u003Cemail@example.com\u003E\u0060. An address that is not valid returns a 422.",
+        "example": [
+          "records@acme.com"
+        ]
       },
       "ForwardInboxThreadEmailOptionsTo": {
         "oneOf": [
@@ -15198,7 +15217,10 @@
             }
           }
         ],
-        "description": "Recipient email address. For multiple addresses, send as an array of strings. Must name at least one address. \u0060to\u0060, \u0060cc\u0060 and \u0060bcc\u0060 combined cannot exceed 50 recipients. Each address is \u0060email@example.com\u0060 or \u0060Name \u003Cemail@example.com\u003E\u0060. An address that is not valid returns a 422."
+        "description": "Recipient email address. For multiple addresses, send as an array of strings. Must name at least one address. \u0060to\u0060, \u0060cc\u0060 and \u0060bcc\u0060 combined cannot exceed 50 recipients. Each address is \u0060email@example.com\u0060 or \u0060Name \u003Cemail@example.com\u003E\u0060. An address that is not valid returns a 422.",
+        "example": [
+          "colleague@example.org"
+        ]
       },
       "ForwardInboxThreadEmailOptionsCc": {
         "oneOf": [
@@ -15216,7 +15238,10 @@
             "type": "null"
           }
         ],
-        "description": "CC recipient email address. For multiple addresses, send as an array of strings. Counts toward the 50-recipient limit. Each address is \u0060email@example.com\u0060 or \u0060Name \u003Cemail@example.com\u003E\u0060. An address that is not valid returns a 422."
+        "description": "CC recipient email address. For multiple addresses, send as an array of strings. Counts toward the 50-recipient limit. Each address is \u0060email@example.com\u0060 or \u0060Name \u003Cemail@example.com\u003E\u0060. An address that is not valid returns a 422.",
+        "example": [
+          "billing@acme.com"
+        ]
       },
       "ForwardInboxThreadEmailOptionsBcc": {
         "oneOf": [
@@ -15234,7 +15259,10 @@
             "type": "null"
           }
         ],
-        "description": "BCC recipient email address. For multiple addresses, send as an array of strings. Counts toward the 50-recipient limit. Each address is \u0060email@example.com\u0060 or \u0060Name \u003Cemail@example.com\u003E\u0060. An address that is not valid returns a 422."
+        "description": "BCC recipient email address. For multiple addresses, send as an array of strings. Counts toward the 50-recipient limit. Each address is \u0060email@example.com\u0060 or \u0060Name \u003Cemail@example.com\u003E\u0060. An address that is not valid returns a 422.",
+        "example": [
+          "records@acme.com"
+        ]
       },
       "CreateInboxDraftOptionsTo": {
         "oneOf": [
@@ -15252,7 +15280,10 @@
             "type": "null"
           }
         ],
-        "description": "The recipients. For multiple addresses, send an array of strings. Each value can include a friendly name, for example \u0060Ada Lovelace \u003Cada@example.org\u003E\u0060. Each address is \u0060email@example.com\u0060 or \u0060Name \u003Cemail@example.com\u003E\u0060. An address that is not valid returns a 422."
+        "description": "The recipients. For multiple addresses, send an array of strings. Each value can include a friendly name, for example \u0060Ada Lovelace \u003Cada@example.org\u003E\u0060. Each address is \u0060email@example.com\u0060 or \u0060Name \u003Cemail@example.com\u003E\u0060. An address that is not valid returns a 422.",
+        "example": [
+          "ada@example.org"
+        ]
       },
       "CreateInboxDraftOptionsCc": {
         "oneOf": [
@@ -15306,7 +15337,10 @@
             "type": "null"
           }
         ],
-        "description": "The recipients. For multiple addresses, send an array of strings. Each value can include a friendly name. Pass \u0060null\u0060 to clear. Each address is \u0060email@example.com\u0060 or \u0060Name \u003Cemail@example.com\u003E\u0060. An address that is not valid returns a 422."
+        "description": "The recipients. For multiple addresses, send an array of strings. Each value can include a friendly name. Pass \u0060null\u0060 to clear. Each address is \u0060email@example.com\u0060 or \u0060Name \u003Cemail@example.com\u003E\u0060. An address that is not valid returns a 422.",
+        "example": [
+          "ada@example.org"
+        ]
       },
       "UpdateInboxDraftOptionsCc": {
         "oneOf": [
@@ -15593,8 +15627,8 @@
               "string"
             ],
             "description": "Deprecated. Use segment_id instead.",
-            "example": "78261eea-8f8b-4381-83c6-79fa7120f1cf",
-            "deprecated": true
+            "deprecated": true,
+            "example": "78261eea-8f8b-4381-83c6-79fa7120f1cf"
           },
           "segment_id": {
             "type": [
@@ -15915,7 +15949,10 @@
             "items": {
               "type": "string"
             },
-            "description": "Array of event types subscribed to."
+            "description": "Array of event types subscribed to.",
+            "example": [
+              "email.sent"
+            ]
           },
           "status": {
             "$ref": "#/components/schemas/ListWebhooksResponseDataItemStatus"
@@ -18265,7 +18302,7 @@
           "draining"
         ],
         "type": "string",
-        "description": "The current status of the automation.",
+        "description": "The current status of the automation.\n\n- \u0060enabled\u0060: the automation is on, and new runs start when its trigger event is received.\n- \u0060disabled\u0060: the automation is off, and no runs start or are in progress.\n- \u0060draining\u0060: the automation was stopped while runs were in progress. No new runs start, the running ones finish, and it becomes \u0060disabled\u0060 when its last run ends.\n",
         "x-ms-enum": {
           "name": "AutomationStatus",
           "modelAsString": false,
@@ -18292,7 +18329,7 @@
           "draining"
         ],
         "type": "string",
-        "description": "The current status of the automation.",
+        "description": "The current status of the automation.\n\n- \u0060enabled\u0060: the automation is on, and new runs start when its trigger event is received.\n- \u0060disabled\u0060: the automation is off, and no runs start or are in progress.\n- \u0060draining\u0060: the automation was stopped while runs were in progress. No new runs start, the running ones finish, and it becomes \u0060disabled\u0060 when its last run ends.\n",
         "x-ms-enum": {
           "name": "AutomationListItemStatus",
           "modelAsString": false,

@@ -163,7 +163,7 @@ namespace Soenneker.Resend.OpenApiClient.Automations
             /// <summary>Number of items to return.</summary>
             [QueryParameter("limit")]
             public int? Limit { get; set; }
-            /// <summary>Filter automations by status.</summary>
+            /// <summary>Filter automations by status.- `enabled`: the automation is on, and new runs start when its trigger event is received.- `disabled`: the automation is off, and no runs start or are in progress.- `draining`: the automation was stopped while runs were in progress. No new runs start, the running ones finish, and it becomes `disabled` when its last run ends.</summary>
             [QueryParameter("status")]
             public global::Soenneker.Resend.OpenApiClient.Models.AutomationsListStatusParameter? Status { get; set; }
         }

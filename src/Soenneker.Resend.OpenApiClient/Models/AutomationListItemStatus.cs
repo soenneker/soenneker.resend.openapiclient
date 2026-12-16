@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace Soenneker.Resend.OpenApiClient.Models
 {
-    /// <summary>The current status of the automation.</summary>
+    /// <summary>The current status of the automation.- `enabled`: the automation is on, and new runs start when its trigger event is received.- `disabled`: the automation is off, and no runs start or are in progress.- `draining`: the automation was stopped while runs were in progress. No new runs start, the running ones finish, and it becomes `disabled` when its last run ends.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum AutomationListItemStatus
     {
