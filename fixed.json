@@ -3837,7 +3837,7 @@
             }
           },
           "422": {
-            "description": "The body or graph is not valid, a step uses a segment, topic, contact property or template that can\u0027t be used, the graph is edited while the automation is enabled, or turning on a \u0060disabled\u0060 or \u0060draining\u0060 automation would make a send email step fail. Nothing changes.",
+            "description": "The body or graph is not valid, a step uses a segment, topic, contact property or template that can\u0027t be used, the graph is edited while the automation is enabled, a step uses a step type that is not available for the team yet (such as \u0060skip_repeats\u0060), or turning on a \u0060disabled\u0060 or \u0060draining\u0060 automation would make a send email step fail. Nothing changes.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4095,6 +4095,80 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CancelAutomationRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/automations/{automationId}/runs/{runId}/retry": {
+      "post": {
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Retry an automation run",
+        "description": "Retries a run that stopped at the plan\u0027s automation run limit, or a run that failed with an internal error in the last 30 days. A run that failed because of its setup, such as an unverified domain or a missing template, would fail the same way again, so fix the automation instead. The automation must be enabled.",
+        "operationId": "AutomationsRetryRun",
+        "parameters": [
+          {
+            "name": "automationId",
+            "in": "path",
+            "description": "The ID of the automation.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "runId",
+            "in": "path",
+            "description": "The ID of the automation run.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryAutomationRunResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The run can\u0027t be retried. The \u0060message\u0060 says why. Nothing changes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "name": "validation_error",
+                  "statusCode": 422,
+                  "message": "This run was already retried."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The plan is over its automation run limit. Upgrade the plan or turn on pay-as-you-go, then retry the run. Nothing changes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunQuotaExceededError"
+                },
+                "example": {
+                  "name": "run_quota_exceeded",
+                  "statusCode": 429,
+                  "message": "You have reached your plan\u0027s automation run limit."
                 }
               }
             }
@@ -9130,6 +9204,24 @@
           }
         }
       },
+      "RunQuotaExceededError": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "description": "The HTTP status code.",
+            "example": 429
+          },
+          "name": {
+            "$ref": "#/components/schemas/RunQuotaExceededName"
+          },
+          "message": {
+            "type": "string",
+            "description": "Explains which limit was reached."
+          }
+        },
+        "description": "Returned when the plan is over its automation run limit."
+      },
       "ResourceInUseError": {
         "type": "object",
         "properties": {
@@ -9830,7 +9922,8 @@
             "wait_for_event": "#/components/schemas/AutomationStepAutomationGenericStep",
             "condition": "#/components/schemas/AutomationStepAutomationGenericStep",
             "contact_delete": "#/components/schemas/AutomationStepAutomationGenericStep",
-            "add_to_segment": "#/components/schemas/AutomationStepAutomationGenericStep"
+            "add_to_segment": "#/components/schemas/AutomationStepAutomationGenericStep",
+            "skip_repeats": "#/components/schemas/AutomationStepAutomationGenericStep"
           }
         },
         "x-client-original-tagged-union": {
@@ -9856,7 +9949,8 @@
               "wait_for_event": "#/components/schemas/AutomationGenericStep",
               "condition": "#/components/schemas/AutomationGenericStep",
               "contact_delete": "#/components/schemas/AutomationGenericStep",
-              "add_to_segment": "#/components/schemas/AutomationGenericStep"
+              "add_to_segment": "#/components/schemas/AutomationGenericStep",
+              "skip_repeats": "#/components/schemas/AutomationGenericStep"
             }
           }
         },
@@ -10269,6 +10363,20 @@
           }
         }
       },
+      "RetryAutomationRunResponse": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "description": "Type of the response object.",
+            "example": "automation_run"
+          },
+          "id": {
+            "type": "string",
+            "description": "The ID of the retried run. A failed run is retried as a new run with a new ID. A run stopped by the automation run limit resumes and keeps its ID."
+          }
+        }
+      },
       "AutomationRunStep": {
         "type": "object",
         "properties": {
@@ -10330,7 +10438,7 @@
           },
           "status_reason": {
             "type": "string",
-            "description": "The reason behind the run\u0027s status, for example \u0060missing_variable\u0060 or \u0060contact_deleted\u0060. Only present on \u0060failed\u0060 and \u0060skipped\u0060 runs.",
+            "description": "The reason behind the run\u0027s status, for example \u0060missing_variable\u0060 for a \u0060failed\u0060 run. A \u0060skipped\u0060 run has the reason \u0060contact_deleted\u0060 or \u0060skip_repeats\u0060. Only present on \u0060failed\u0060 and \u0060skipped\u0060 runs.",
             "example": "missing_variable"
           },
           "started_at": {
@@ -10375,7 +10483,7 @@
           },
           "status_reason": {
             "type": "string",
-            "description": "The reason behind the run\u0027s status, for example \u0060missing_variable\u0060 or \u0060contact_deleted\u0060. Only present on \u0060failed\u0060 and \u0060skipped\u0060 runs.",
+            "description": "The reason behind the run\u0027s status, for example \u0060missing_variable\u0060 for a \u0060failed\u0060 run. A \u0060skipped\u0060 run has the reason \u0060contact_deleted\u0060 or \u0060skip_repeats\u0060. Only present on \u0060failed\u0060 and \u0060skipped\u0060 runs.",
             "example": "missing_variable"
           },
           "started_at": {
@@ -16567,7 +16675,7 @@
       },
       "AutomationGenericStepConfigProperty": {
         "type": "object",
-        "description": "Configuration for the step. Shape depends on \u0060type\u0060: - **trigger**: \u0060{ event_name: string }\u0060 - **delay**: \u0060{ duration: string }\u0060 \u2014 a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060) - **wait_for_event**: \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 \u2014 \u0060timeout\u0060 is a human-readable duration (e.g. \u0060\u00221 hour\u0022\u0060) - **condition**: A rule tree with \u0060type\u0060 (\u0060rule\u0060, \u0060and\u0060, \u0060or\u0060), \u0060field\u0060, \u0060operator\u0060, and \u0060value\u0060 - **contact_delete**: \u0060{}\u0060 - **add_to_segment**: \u0060{ segment_id: string }\u0060\n"
+        "description": "Configuration for the step. Shape depends on \u0060type\u0060: - **trigger**: \u0060{ event_name: string }\u0060 - **delay**: \u0060{ duration: string }\u0060 \u2014 a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060) - **wait_for_event**: \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 \u2014 \u0060timeout\u0060 is a human-readable duration (e.g. \u0060\u00221 hour\u0022\u0060) - **condition**: A rule tree with \u0060type\u0060 (\u0060rule\u0060, \u0060and\u0060, \u0060or\u0060), \u0060field\u0060, \u0060operator\u0060, and \u0060value\u0060 - **contact_delete**: \u0060{}\u0060 - **add_to_segment**: \u0060{ segment_id: string }\u0060 - **skip_repeats**: \u0060{ skip: \u0022always\u0022 }\u0060 or \u0060{ skip: \u0022for\u0022, duration: string }\u0060 \u2014 lets each contact through the step only once. With \u0060always\u0060, the block lasts until the contact stops reaching the step for 180 days (each blocked arrival renews it). With \u0060for\u0060, the contact is let through once per \u0060duration\u0060, a human-readable duration (e.g. \u0060\u00227 days\u0022\u0060) between 1 hour and 90 days. No other fields are accepted. Teams without access to this step type get a 422 \u0060validation_error\u0060.\n"
       },
       "AutomationContactUpdateStepConfigPropertiesProperty": {
         "type": "object",
@@ -16583,14 +16691,14 @@
       },
       "AutomationStepResponseConfigProperty": {
         "type": "object",
-        "description": "Configuration for the step. Shape depends on \u0060type\u0060. For \u0060delay\u0060 steps, config contains \u0060{ duration: string }\u0060 with a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060). For \u0060wait_for_event\u0060 steps, config contains \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 where \u0060timeout\u0060 is a human-readable duration.\n"
+        "description": "Configuration for the step. Shape depends on \u0060type\u0060. For \u0060delay\u0060 steps, config contains \u0060{ duration: string }\u0060 with a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060). For \u0060wait_for_event\u0060 steps, config contains \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 where \u0060timeout\u0060 is a human-readable duration. For \u0060skip_repeats\u0060 steps, config contains \u0060{ skip: \u0022always\u0022 }\u0060 or \u0060{ skip: \u0022for\u0022, duration: string }\u0060 where \u0060duration\u0060 is a human-readable duration (e.g. \u0060\u00227 days\u0022\u0060).\n"
       },
       "AutomationRunStepOutputProperty": {
         "type": [
           "null",
           "object"
         ],
-        "description": "The output produced by the step, if any."
+        "description": "The output produced by the step, if any. When a \u0060skip_repeats\u0060 step stops a run, the step\u0027s status is \u0060skipped\u0060 and its output is \u0060{ skipped: true, reason: \u0022skip_repeats\u0022, blocking_run_id: string, contact_id?: string }\u0060, where \u0060blocking_run_id\u0060 is the ID of the earlier run that let the contact through."
       },
       "AutomationRunStepErrorProperty": {
         "type": [
@@ -17853,6 +17961,23 @@
           ]
         }
       },
+      "RunQuotaExceededName": {
+        "enum": [
+          "run_quota_exceeded"
+        ],
+        "type": "string",
+        "description": "The error name.",
+        "x-ms-enum": {
+          "name": "RunQuotaExceededName",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "run_quota_exceeded",
+              "name": "RunQuotaExceeded"
+            }
+          ]
+        }
+      },
       "ResourceInUseName": {
         "enum": [
           "resource_in_use"
@@ -18149,7 +18274,8 @@
           "wait_for_event",
           "condition",
           "contact_delete",
-          "add_to_segment"
+          "add_to_segment",
+          "skip_repeats"
         ],
         "type": "string",
         "description": "The type of automation step.",
@@ -18180,6 +18306,10 @@
             {
               "value": "add_to_segment",
               "name": "AddToSegment"
+            },
+            {
+              "value": "skip_repeats",
+              "name": "SkipRepeats"
             }
           ]
         }
@@ -18193,7 +18323,8 @@
           "condition",
           "contact_update",
           "contact_delete",
-          "add_to_segment"
+          "add_to_segment",
+          "skip_repeats"
         ],
         "type": "string",
         "description": "The type of automation step.",
@@ -18232,6 +18363,10 @@
             {
               "value": "add_to_segment",
               "name": "AddToSegment"
+            },
+            {
+              "value": "skip_repeats",
+              "name": "SkipRepeats"
             }
           ]
         }
@@ -18380,7 +18515,8 @@
           "condition",
           "contact_update",
           "contact_delete",
-          "add_to_segment"
+          "add_to_segment",
+          "skip_repeats"
         ],
         "type": "string",
         "description": "The type of automation step.",
@@ -18419,6 +18555,10 @@
             {
               "value": "add_to_segment",
               "name": "AddToSegment"
+            },
+            {
+              "value": "skip_repeats",
+              "name": "SkipRepeats"
             }
           ]
         }
@@ -20995,7 +21135,7 @@
                 "$ref": "#/components/schemas/AutomationGenericStepConfigProperty"
               }
             },
-            "description": "A \u0060trigger\u0060, \u0060delay\u0060, \u0060wait_for_event\u0060, \u0060condition\u0060, \u0060contact_delete\u0060 or \u0060add_to_segment\u0060 step."
+            "description": "A \u0060trigger\u0060, \u0060delay\u0060, \u0060wait_for_event\u0060, \u0060condition\u0060, \u0060contact_delete\u0060, \u0060add_to_segment\u0060 or \u0060skip_repeats\u0060 step."
           }
         ]
       }
@@ -22145,7 +22285,7 @@
           "$ref": "#/components/schemas/AutomationGenericStepConfigProperty"
         }
       },
-      "description": "A \u0060trigger\u0060, \u0060delay\u0060, \u0060wait_for_event\u0060, \u0060condition\u0060, \u0060contact_delete\u0060 or \u0060add_to_segment\u0060 step."
+      "description": "A \u0060trigger\u0060, \u0060delay\u0060, \u0060wait_for_event\u0060, \u0060condition\u0060, \u0060contact_delete\u0060, \u0060add_to_segment\u0060 or \u0060skip_repeats\u0060 step."
     },
     "EmailBouncedEventDataAllOf2": {
       "required": [
@@ -22325,7 +22465,7 @@
     },
     "AutomationGenericStepConfig": {
       "type": "object",
-      "description": "Configuration for the step. Shape depends on \u0060type\u0060: - **trigger**: \u0060{ event_name: string }\u0060 - **delay**: \u0060{ duration: string }\u0060 \u2014 a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060) - **wait_for_event**: \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 \u2014 \u0060timeout\u0060 is a human-readable duration (e.g. \u0060\u00221 hour\u0022\u0060) - **condition**: A rule tree with \u0060type\u0060 (\u0060rule\u0060, \u0060and\u0060, \u0060or\u0060), \u0060field\u0060, \u0060operator\u0060, and \u0060value\u0060 - **contact_delete**: \u0060{}\u0060 - **add_to_segment**: \u0060{ segment_id: string }\u0060\n"
+      "description": "Configuration for the step. Shape depends on \u0060type\u0060: - **trigger**: \u0060{ event_name: string }\u0060 - **delay**: \u0060{ duration: string }\u0060 \u2014 a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060) - **wait_for_event**: \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 \u2014 \u0060timeout\u0060 is a human-readable duration (e.g. \u0060\u00221 hour\u0022\u0060) - **condition**: A rule tree with \u0060type\u0060 (\u0060rule\u0060, \u0060and\u0060, \u0060or\u0060), \u0060field\u0060, \u0060operator\u0060, and \u0060value\u0060 - **contact_delete**: \u0060{}\u0060 - **add_to_segment**: \u0060{ segment_id: string }\u0060 - **skip_repeats**: \u0060{ skip: \u0022always\u0022 }\u0060 or \u0060{ skip: \u0022for\u0022, duration: string }\u0060 \u2014 lets each contact through the step only once. With \u0060always\u0060, the block lasts until the contact stops reaching the step for 180 days (each blocked arrival renews it). With \u0060for\u0060, the contact is let through once per \u0060duration\u0060, a human-readable duration (e.g. \u0060\u00227 days\u0022\u0060) between 1 hour and 90 days. No other fields are accepted. Teams without access to this step type get a 422 \u0060validation_error\u0060.\n"
     },
     "AutomationContactUpdateStepConfigProperties": {
       "type": "object",
@@ -22341,14 +22481,14 @@
     },
     "AutomationStepResponseConfig": {
       "type": "object",
-      "description": "Configuration for the step. Shape depends on \u0060type\u0060. For \u0060delay\u0060 steps, config contains \u0060{ duration: string }\u0060 with a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060). For \u0060wait_for_event\u0060 steps, config contains \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 where \u0060timeout\u0060 is a human-readable duration.\n"
+      "description": "Configuration for the step. Shape depends on \u0060type\u0060. For \u0060delay\u0060 steps, config contains \u0060{ duration: string }\u0060 with a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060). For \u0060wait_for_event\u0060 steps, config contains \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 where \u0060timeout\u0060 is a human-readable duration. For \u0060skip_repeats\u0060 steps, config contains \u0060{ skip: \u0022always\u0022 }\u0060 or \u0060{ skip: \u0022for\u0022, duration: string }\u0060 where \u0060duration\u0060 is a human-readable duration (e.g. \u0060\u00227 days\u0022\u0060).\n"
     },
     "AutomationRunStepOutput": {
       "type": [
         "null",
         "object"
       ],
-      "description": "The output produced by the step, if any."
+      "description": "The output produced by the step, if any. When a \u0060skip_repeats\u0060 step stops a run, the step\u0027s status is \u0060skipped\u0060 and its output is \u0060{ skipped: true, reason: \u0022skip_repeats\u0022, blocking_run_id: string, contact_id?: string }\u0060, where \u0060blocking_run_id\u0060 is the ID of the earlier run that let the contact through."
     },
     "AutomationRunStepError": {
       "type": [

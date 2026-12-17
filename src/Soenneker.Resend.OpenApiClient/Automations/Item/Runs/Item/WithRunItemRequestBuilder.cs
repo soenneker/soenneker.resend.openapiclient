@@ -4,6 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Soenneker.Resend.OpenApiClient.Automations.Item.Runs.Item.Cancel;
+using Soenneker.Resend.OpenApiClient.Automations.Item.Runs.Item.Retry;
 using Soenneker.Resend.OpenApiClient.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -22,6 +23,11 @@ namespace Soenneker.Resend.OpenApiClient.Automations.Item.Runs.Item
         public global::Soenneker.Resend.OpenApiClient.Automations.Item.Runs.Item.Cancel.CancelRequestBuilder Cancel
         {
             get => new global::Soenneker.Resend.OpenApiClient.Automations.Item.Runs.Item.Cancel.CancelRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The retry property</summary>
+        public global::Soenneker.Resend.OpenApiClient.Automations.Item.Runs.Item.Retry.RetryRequestBuilder Retry
+        {
+            get => new global::Soenneker.Resend.OpenApiClient.Automations.Item.Runs.Item.Retry.RetryRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.Resend.OpenApiClient.Automations.Item.Runs.Item.WithRunItemRequestBuilder"/> and sets the default values.

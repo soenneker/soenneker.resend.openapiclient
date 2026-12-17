@@ -90,7 +90,7 @@ namespace Soenneker.Resend.OpenApiClient.Models
         /// <summary>The current status of the automation run. `cancelled` runs were stopped on purpose, `skipped` runs ended on their own.</summary>
         public global::Soenneker.Resend.OpenApiClient.Models.AutomationRunStatus? Status { get => _explicitNullValueStatus; set { _explicitNullValueStatus = value; AdditionalData?.Remove("status"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("status"); else _explicitNullProperties?.Remove("status"); } }
         private global::Soenneker.Resend.OpenApiClient.Models.AutomationRunStatus? _explicitNullValueStatus = default!;
-        /// <summary>The reason behind the run&apos;s status, for example `missing_variable` or `contact_deleted`. Only present on `failed` and `skipped` runs.</summary>
+        /// <summary>The reason behind the run&apos;s status, for example `missing_variable` for a `failed` run. A `skipped` run has the reason `contact_deleted` or `skip_repeats`. Only present on `failed` and `skipped` runs.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? StatusReason { get => _explicitNullValueStatusReason; set { _explicitNullValueStatusReason = value; AdditionalData?.Remove("status_reason"); if (value is null) (_explicitNullProperties ??= new global::System.Collections.Generic.HashSet<string>()).Add("status_reason"); else _explicitNullProperties?.Remove("status_reason"); } }

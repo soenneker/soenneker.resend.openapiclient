@@ -31,5 +31,9 @@ namespace Soenneker.Resend.OpenApiClient.Models
         #pragma warning disable CS1591
         AddToSegment,
         #pragma warning restore CS1591
+        [EnumMember(Value = "skip_repeats")]
+        #pragma warning disable CS1591
+        SkipRepeats,
+        #pragma warning restore CS1591
     }
 }
