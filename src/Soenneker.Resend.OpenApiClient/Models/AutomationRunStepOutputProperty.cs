@@ -8,7 +8,7 @@ using System;
 namespace Soenneker.Resend.OpenApiClient.Models
 {
     /// <summary>
-    /// The output produced by the step, if any. When a `skip_repeats` step stops a run, the step&apos;s status is `skipped` and its output is `{ skipped: true, reason: &quot;skip_repeats&quot;, blocking_run_id: string, contact_id?: string }`, where `blocking_run_id` is the ID of the earlier run that let the contact through.
+    /// The output produced by the step, if any. When a `skip_repeats` step stops a run, the step&apos;s status is `skipped` and its output is `{ skipped: true, reason: &quot;skip_repeats&quot;, blocking_run_id: string, contact_id?: string }`, where `blocking_run_id` is the ID of the earlier run that let the contact through. A completed `topic_update` step has `{ contact_id: string, topic_id: string, subscription: &quot;opt_in&quot; | &quot;opt_out&quot;, changed: boolean }`. `changed` is false when the contact&apos;s subscription already matched. A `topic_update` step does not skip the run, except for the existing `contact_deleted` reason.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class AutomationRunStepOutputProperty : IAdditionalDataHolder, IParsable

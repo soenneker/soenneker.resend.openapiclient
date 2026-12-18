@@ -3935,6 +3935,7 @@
           "Automations"
         ],
         "summary": "Stop an automation",
+        "description": "Stops an automation so no new runs start. By default, runs in progress and runs waiting on the plan\u0027s automation run limit are cancelled. Set \u0060drain\u0060 to \u0060true\u0060 to let runs in progress finish instead.",
         "operationId": "AutomationsStop",
         "parameters": [
           {
@@ -3948,6 +3949,15 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopAutomationRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -3955,6 +3965,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StopAutomationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request body is invalid. Nothing changes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                },
+                "example": {
+                  "name": "validation_error",
+                  "statusCode": 422,
+                  "message": "The \u0060drain\u0060 field must be a \u0060boolean\u0060."
                 }
               }
             }
@@ -9923,7 +9948,8 @@
             "condition": "#/components/schemas/AutomationStepAutomationGenericStep",
             "contact_delete": "#/components/schemas/AutomationStepAutomationGenericStep",
             "add_to_segment": "#/components/schemas/AutomationStepAutomationGenericStep",
-            "skip_repeats": "#/components/schemas/AutomationStepAutomationGenericStep"
+            "skip_repeats": "#/components/schemas/AutomationStepAutomationGenericStep",
+            "topic_update": "#/components/schemas/AutomationStepAutomationGenericStep"
           }
         },
         "x-client-original-tagged-union": {
@@ -9950,7 +9976,8 @@
               "condition": "#/components/schemas/AutomationGenericStep",
               "contact_delete": "#/components/schemas/AutomationGenericStep",
               "add_to_segment": "#/components/schemas/AutomationGenericStep",
-              "skip_repeats": "#/components/schemas/AutomationGenericStep"
+              "skip_repeats": "#/components/schemas/AutomationGenericStep",
+              "topic_update": "#/components/schemas/AutomationGenericStep"
             }
           }
         },
@@ -10325,6 +10352,16 @@
           }
         }
       },
+      "StopAutomationRequest": {
+        "type": "object",
+        "properties": {
+          "drain": {
+            "type": "boolean",
+            "description": "How to handle runs in progress.\n\n- \u0060false\u0060: the automation becomes \u0060disabled\u0060. Runs in progress and runs waiting on the plan\u0027s automation run limit are cancelled.\n- \u0060true\u0060: no new runs start and runs in progress finish. The automation becomes \u0060draining\u0060, then \u0060disabled\u0060 when its last run ends. If no run is in progress, it becomes \u0060disabled\u0060 right away.\n",
+            "default": false
+          }
+        }
+      },
       "StopAutomationResponse": {
         "type": "object",
         "properties": {
@@ -10338,9 +10375,7 @@
             "description": "The ID of the stopped automation."
           },
           "status": {
-            "type": "string",
-            "description": "The status of the automation after stopping.",
-            "example": "disabled"
+            "$ref": "#/components/schemas/StopAutomationResponseStatus"
           }
         }
       },
@@ -16675,7 +16710,7 @@
       },
       "AutomationGenericStepConfigProperty": {
         "type": "object",
-        "description": "Configuration for the step. Shape depends on \u0060type\u0060: - **trigger**: \u0060{ event_name: string }\u0060 - **delay**: \u0060{ duration: string }\u0060 \u2014 a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060) - **wait_for_event**: \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 \u2014 \u0060timeout\u0060 is a human-readable duration (e.g. \u0060\u00221 hour\u0022\u0060) - **condition**: A rule tree with \u0060type\u0060 (\u0060rule\u0060, \u0060and\u0060, \u0060or\u0060), \u0060field\u0060, \u0060operator\u0060, and \u0060value\u0060 - **contact_delete**: \u0060{}\u0060 - **add_to_segment**: \u0060{ segment_id: string }\u0060 - **skip_repeats**: \u0060{ skip: \u0022always\u0022 }\u0060 or \u0060{ skip: \u0022for\u0022, duration: string }\u0060 \u2014 lets each contact through the step only once. With \u0060always\u0060, the block lasts until the contact stops reaching the step for 180 days (each blocked arrival renews it). With \u0060for\u0060, the contact is let through once per \u0060duration\u0060, a human-readable duration (e.g. \u0060\u00227 days\u0022\u0060) between 1 hour and 90 days. No other fields are accepted. Teams without access to this step type get a 422 \u0060validation_error\u0060.\n"
+        "description": "Configuration for the step. Shape depends on \u0060type\u0060: - **trigger**: \u0060{ event_name: string }\u0060 - **delay**: \u0060{ duration: string }\u0060 \u2014 a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060) - **wait_for_event**: \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 \u2014 \u0060timeout\u0060 is a human-readable duration (e.g. \u0060\u00221 hour\u0022\u0060) - **condition**: A rule tree with \u0060type\u0060 (\u0060rule\u0060, \u0060and\u0060, \u0060or\u0060), \u0060field\u0060, \u0060operator\u0060, and \u0060value\u0060 - **contact_delete**: \u0060{}\u0060 - **add_to_segment**: \u0060{ segment_id: string }\u0060 - **skip_repeats**: \u0060{ skip: \u0022always\u0022 }\u0060 or \u0060{ skip: \u0022for\u0022, duration: string }\u0060 \u2014 lets each contact through the step only once. With \u0060always\u0060, the block lasts until the contact stops reaching the step for 180 days (each blocked arrival renews it). With \u0060for\u0060, the contact is let through once per \u0060duration\u0060, a human-readable duration (e.g. \u0060\u00227 days\u0022\u0060) between 1 hour and 90 days. No other fields are accepted. Teams without access to this step type get a 422 \u0060validation_error\u0060. - **topic_update**: \u0060{ topic_id: string, subscription: \u0022opt_in\u0022 | \u0022opt_out\u0022 }\u0060 opts the run\u0027s contact in or out of one topic. Opting in does not clear a global unsubscribe, and opting out of every topic does not set one. The subscription is saved before the next step, so a later \u0060send_email\u0060 step on that topic uses it. A missing or deleted topic is rejected with a 422 when the automation is saved.\n"
       },
       "AutomationContactUpdateStepConfigPropertiesProperty": {
         "type": "object",
@@ -16691,14 +16726,14 @@
       },
       "AutomationStepResponseConfigProperty": {
         "type": "object",
-        "description": "Configuration for the step. Shape depends on \u0060type\u0060. For \u0060delay\u0060 steps, config contains \u0060{ duration: string }\u0060 with a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060). For \u0060wait_for_event\u0060 steps, config contains \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 where \u0060timeout\u0060 is a human-readable duration. For \u0060skip_repeats\u0060 steps, config contains \u0060{ skip: \u0022always\u0022 }\u0060 or \u0060{ skip: \u0022for\u0022, duration: string }\u0060 where \u0060duration\u0060 is a human-readable duration (e.g. \u0060\u00227 days\u0022\u0060).\n"
+        "description": "Configuration for the step. Shape depends on \u0060type\u0060. For \u0060delay\u0060 steps, config contains \u0060{ duration: string }\u0060 with a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060). For \u0060wait_for_event\u0060 steps, config contains \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 where \u0060timeout\u0060 is a human-readable duration. For \u0060skip_repeats\u0060 steps, config contains \u0060{ skip: \u0022always\u0022 }\u0060 or \u0060{ skip: \u0022for\u0022, duration: string }\u0060 where \u0060duration\u0060 is a human-readable duration (e.g. \u0060\u00227 days\u0022\u0060). For \u0060topic_update\u0060 steps, config contains \u0060{ topic_id: string, subscription: \u0022opt_in\u0022 | \u0022opt_out\u0022 }\u0060, which opts the run\u0027s contact in or out of one topic. Opting in does not clear a global unsubscribe, and opting out of every topic does not set one. The subscription is saved before the next step, so a later \u0060send_email\u0060 step on that topic uses it. A missing or deleted topic is rejected with a 422 when the automation is saved.\n"
       },
       "AutomationRunStepOutputProperty": {
         "type": [
           "null",
           "object"
         ],
-        "description": "The output produced by the step, if any. When a \u0060skip_repeats\u0060 step stops a run, the step\u0027s status is \u0060skipped\u0060 and its output is \u0060{ skipped: true, reason: \u0022skip_repeats\u0022, blocking_run_id: string, contact_id?: string }\u0060, where \u0060blocking_run_id\u0060 is the ID of the earlier run that let the contact through."
+        "description": "The output produced by the step, if any. When a \u0060skip_repeats\u0060 step stops a run, the step\u0027s status is \u0060skipped\u0060 and its output is \u0060{ skipped: true, reason: \u0022skip_repeats\u0022, blocking_run_id: string, contact_id?: string }\u0060, where \u0060blocking_run_id\u0060 is the ID of the earlier run that let the contact through. A completed \u0060topic_update\u0060 step has \u0060{ contact_id: string, topic_id: string, subscription: \u0022opt_in\u0022 | \u0022opt_out\u0022, changed: boolean }\u0060. \u0060changed\u0060 is false when the contact\u0027s subscription already matched. A \u0060topic_update\u0060 step does not skip the run, except for the existing \u0060contact_deleted\u0060 reason."
       },
       "AutomationRunStepErrorProperty": {
         "type": [
@@ -18275,7 +18310,8 @@
           "condition",
           "contact_delete",
           "add_to_segment",
-          "skip_repeats"
+          "skip_repeats",
+          "topic_update"
         ],
         "type": "string",
         "description": "The type of automation step.",
@@ -18310,6 +18346,10 @@
             {
               "value": "skip_repeats",
               "name": "SkipRepeats"
+            },
+            {
+              "value": "topic_update",
+              "name": "TopicUpdate"
             }
           ]
         }
@@ -18324,7 +18364,8 @@
           "contact_update",
           "contact_delete",
           "add_to_segment",
-          "skip_repeats"
+          "skip_repeats",
+          "topic_update"
         ],
         "type": "string",
         "description": "The type of automation step.",
@@ -18367,6 +18408,10 @@
             {
               "value": "skip_repeats",
               "name": "SkipRepeats"
+            },
+            {
+              "value": "topic_update",
+              "name": "TopicUpdate"
             }
           ]
         }
@@ -18506,6 +18551,29 @@
           ]
         }
       },
+      "StopAutomationResponseStatus": {
+        "enum": [
+          "disabled",
+          "draining"
+        ],
+        "type": "string",
+        "description": "The status of the automation after stopping.\n\n- \u0060disabled\u0060: the automation is off and no runs are in progress.\n- \u0060draining\u0060: \u0060drain\u0060 was \u0060true\u0060 and runs are still in progress. No new runs start, and the automation becomes \u0060disabled\u0060 when its last run ends.\n",
+        "example": "disabled",
+        "x-ms-enum": {
+          "name": "StopAutomationResponseStatus",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "disabled",
+              "name": "Disabled"
+            },
+            {
+              "value": "draining",
+              "name": "Draining"
+            }
+          ]
+        }
+      },
       "AutomationRunStepType": {
         "enum": [
           "trigger",
@@ -18516,7 +18584,8 @@
           "contact_update",
           "contact_delete",
           "add_to_segment",
-          "skip_repeats"
+          "skip_repeats",
+          "topic_update"
         ],
         "type": "string",
         "description": "The type of automation step.",
@@ -18559,6 +18628,10 @@
             {
               "value": "skip_repeats",
               "name": "SkipRepeats"
+            },
+            {
+              "value": "topic_update",
+              "name": "TopicUpdate"
             }
           ]
         }
@@ -21135,7 +21208,7 @@
                 "$ref": "#/components/schemas/AutomationGenericStepConfigProperty"
               }
             },
-            "description": "A \u0060trigger\u0060, \u0060delay\u0060, \u0060wait_for_event\u0060, \u0060condition\u0060, \u0060contact_delete\u0060, \u0060add_to_segment\u0060 or \u0060skip_repeats\u0060 step."
+            "description": "A \u0060trigger\u0060, \u0060delay\u0060, \u0060wait_for_event\u0060, \u0060condition\u0060, \u0060contact_delete\u0060, \u0060add_to_segment\u0060, \u0060skip_repeats\u0060 or \u0060topic_update\u0060 step."
           }
         ]
       }
@@ -22285,7 +22358,7 @@
           "$ref": "#/components/schemas/AutomationGenericStepConfigProperty"
         }
       },
-      "description": "A \u0060trigger\u0060, \u0060delay\u0060, \u0060wait_for_event\u0060, \u0060condition\u0060, \u0060contact_delete\u0060, \u0060add_to_segment\u0060 or \u0060skip_repeats\u0060 step."
+      "description": "A \u0060trigger\u0060, \u0060delay\u0060, \u0060wait_for_event\u0060, \u0060condition\u0060, \u0060contact_delete\u0060, \u0060add_to_segment\u0060, \u0060skip_repeats\u0060 or \u0060topic_update\u0060 step."
     },
     "EmailBouncedEventDataAllOf2": {
       "required": [
@@ -22465,7 +22538,7 @@
     },
     "AutomationGenericStepConfig": {
       "type": "object",
-      "description": "Configuration for the step. Shape depends on \u0060type\u0060: - **trigger**: \u0060{ event_name: string }\u0060 - **delay**: \u0060{ duration: string }\u0060 \u2014 a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060) - **wait_for_event**: \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 \u2014 \u0060timeout\u0060 is a human-readable duration (e.g. \u0060\u00221 hour\u0022\u0060) - **condition**: A rule tree with \u0060type\u0060 (\u0060rule\u0060, \u0060and\u0060, \u0060or\u0060), \u0060field\u0060, \u0060operator\u0060, and \u0060value\u0060 - **contact_delete**: \u0060{}\u0060 - **add_to_segment**: \u0060{ segment_id: string }\u0060 - **skip_repeats**: \u0060{ skip: \u0022always\u0022 }\u0060 or \u0060{ skip: \u0022for\u0022, duration: string }\u0060 \u2014 lets each contact through the step only once. With \u0060always\u0060, the block lasts until the contact stops reaching the step for 180 days (each blocked arrival renews it). With \u0060for\u0060, the contact is let through once per \u0060duration\u0060, a human-readable duration (e.g. \u0060\u00227 days\u0022\u0060) between 1 hour and 90 days. No other fields are accepted. Teams without access to this step type get a 422 \u0060validation_error\u0060.\n"
+      "description": "Configuration for the step. Shape depends on \u0060type\u0060: - **trigger**: \u0060{ event_name: string }\u0060 - **delay**: \u0060{ duration: string }\u0060 \u2014 a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060) - **wait_for_event**: \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 \u2014 \u0060timeout\u0060 is a human-readable duration (e.g. \u0060\u00221 hour\u0022\u0060) - **condition**: A rule tree with \u0060type\u0060 (\u0060rule\u0060, \u0060and\u0060, \u0060or\u0060), \u0060field\u0060, \u0060operator\u0060, and \u0060value\u0060 - **contact_delete**: \u0060{}\u0060 - **add_to_segment**: \u0060{ segment_id: string }\u0060 - **skip_repeats**: \u0060{ skip: \u0022always\u0022 }\u0060 or \u0060{ skip: \u0022for\u0022, duration: string }\u0060 \u2014 lets each contact through the step only once. With \u0060always\u0060, the block lasts until the contact stops reaching the step for 180 days (each blocked arrival renews it). With \u0060for\u0060, the contact is let through once per \u0060duration\u0060, a human-readable duration (e.g. \u0060\u00227 days\u0022\u0060) between 1 hour and 90 days. No other fields are accepted. Teams without access to this step type get a 422 \u0060validation_error\u0060. - **topic_update**: \u0060{ topic_id: string, subscription: \u0022opt_in\u0022 | \u0022opt_out\u0022 }\u0060 opts the run\u0027s contact in or out of one topic. Opting in does not clear a global unsubscribe, and opting out of every topic does not set one. The subscription is saved before the next step, so a later \u0060send_email\u0060 step on that topic uses it. A missing or deleted topic is rejected with a 422 when the automation is saved.\n"
     },
     "AutomationContactUpdateStepConfigProperties": {
       "type": "object",
@@ -22481,14 +22554,14 @@
     },
     "AutomationStepResponseConfig": {
       "type": "object",
-      "description": "Configuration for the step. Shape depends on \u0060type\u0060. For \u0060delay\u0060 steps, config contains \u0060{ duration: string }\u0060 with a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060). For \u0060wait_for_event\u0060 steps, config contains \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 where \u0060timeout\u0060 is a human-readable duration. For \u0060skip_repeats\u0060 steps, config contains \u0060{ skip: \u0022always\u0022 }\u0060 or \u0060{ skip: \u0022for\u0022, duration: string }\u0060 where \u0060duration\u0060 is a human-readable duration (e.g. \u0060\u00227 days\u0022\u0060).\n"
+      "description": "Configuration for the step. Shape depends on \u0060type\u0060. For \u0060delay\u0060 steps, config contains \u0060{ duration: string }\u0060 with a human-readable duration (e.g. \u0060\u002230 minutes\u0022\u0060). For \u0060wait_for_event\u0060 steps, config contains \u0060{ event_name: string, timeout?: string, filter_rule?: object }\u0060 where \u0060timeout\u0060 is a human-readable duration. For \u0060skip_repeats\u0060 steps, config contains \u0060{ skip: \u0022always\u0022 }\u0060 or \u0060{ skip: \u0022for\u0022, duration: string }\u0060 where \u0060duration\u0060 is a human-readable duration (e.g. \u0060\u00227 days\u0022\u0060). For \u0060topic_update\u0060 steps, config contains \u0060{ topic_id: string, subscription: \u0022opt_in\u0022 | \u0022opt_out\u0022 }\u0060, which opts the run\u0027s contact in or out of one topic. Opting in does not clear a global unsubscribe, and opting out of every topic does not set one. The subscription is saved before the next step, so a later \u0060send_email\u0060 step on that topic uses it. A missing or deleted topic is rejected with a 422 when the automation is saved.\n"
     },
     "AutomationRunStepOutput": {
       "type": [
         "null",
         "object"
       ],
-      "description": "The output produced by the step, if any. When a \u0060skip_repeats\u0060 step stops a run, the step\u0027s status is \u0060skipped\u0060 and its output is \u0060{ skipped: true, reason: \u0022skip_repeats\u0022, blocking_run_id: string, contact_id?: string }\u0060, where \u0060blocking_run_id\u0060 is the ID of the earlier run that let the contact through."
+      "description": "The output produced by the step, if any. When a \u0060skip_repeats\u0060 step stops a run, the step\u0027s status is \u0060skipped\u0060 and its output is \u0060{ skipped: true, reason: \u0022skip_repeats\u0022, blocking_run_id: string, contact_id?: string }\u0060, where \u0060blocking_run_id\u0060 is the ID of the earlier run that let the contact through. A completed \u0060topic_update\u0060 step has \u0060{ contact_id: string, topic_id: string, subscription: \u0022opt_in\u0022 | \u0022opt_out\u0022, changed: boolean }\u0060. \u0060changed\u0060 is false when the contact\u0027s subscription already matched. A \u0060topic_update\u0060 step does not skip the run, except for the existing \u0060contact_deleted\u0060 reason."
     },
     "AutomationRunStepError": {
       "type": [

@@ -35,5 +35,9 @@ namespace Soenneker.Resend.OpenApiClient.Models
         #pragma warning disable CS1591
         SkipRepeats,
         #pragma warning restore CS1591
+        [EnumMember(Value = "topic_update")]
+        #pragma warning disable CS1591
+        TopicUpdate,
+        #pragma warning restore CS1591
     }
 }

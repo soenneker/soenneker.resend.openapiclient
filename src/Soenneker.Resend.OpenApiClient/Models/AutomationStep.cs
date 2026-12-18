@@ -59,6 +59,7 @@ namespace Soenneker.Resend.OpenApiClient.Models
                 "delay" => new global::Soenneker.Resend.OpenApiClient.Models.AutomationStepAutomationGenericStep(),
                 "send_email" => new global::Soenneker.Resend.OpenApiClient.Models.AutomationStepAutomationSendEmailStep(),
                 "skip_repeats" => new global::Soenneker.Resend.OpenApiClient.Models.AutomationStepAutomationGenericStep(),
+                "topic_update" => new global::Soenneker.Resend.OpenApiClient.Models.AutomationStepAutomationGenericStep(),
                 "trigger" => new global::Soenneker.Resend.OpenApiClient.Models.AutomationStepAutomationGenericStep(),
                 "wait_for_event" => new global::Soenneker.Resend.OpenApiClient.Models.AutomationStepAutomationGenericStep(),
                 _ => new global::Soenneker.Resend.OpenApiClient.Models.AutomationStep(),
