@@ -34,7 +34,7 @@ namespace Soenneker.Resend.OpenApiClient.Automations.Item.Duplicate
         {
         }
         /// <summary>
-        /// Duplicate an automation
+        /// Creates a copy of an automation. The copy starts `disabled` and runs only after it is enabled.
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.Resend.OpenApiClient.Models.DuplicateAutomationResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace Soenneker.Resend.OpenApiClient.Automations.Item.Duplicate
             return await RequestAdapter.SendAsync<global::Soenneker.Resend.OpenApiClient.Models.DuplicateAutomationResponse>(requestInfo, global::Soenneker.Resend.OpenApiClient.Models.DuplicateAutomationResponse.CreateFromDiscriminatorValue, new global::System.Collections.Generic.Dictionary<string, global::Microsoft.Kiota.Abstractions.Serialization.ParsableFactory<global::Microsoft.Kiota.Abstractions.Serialization.IParsable>> { { "4XX", global::Soenneker.OpenApi.Generated.OpenApiRawError.CreateFromDiscriminatorValue }, { "5XX", global::Soenneker.OpenApi.Generated.OpenApiRawError.CreateFromDiscriminatorValue } }, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Duplicate an automation
+        /// Creates a copy of an automation. The copy starts `disabled` and runs only after it is enabled.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

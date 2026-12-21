@@ -3837,7 +3837,7 @@
             }
           },
           "422": {
-            "description": "The body or graph is not valid, a step uses a segment, topic, contact property or template that can\u0027t be used, the graph is edited while the automation is enabled, a step uses a step type that is not available for the team yet (such as \u0060skip_repeats\u0060), or turning on a \u0060disabled\u0060 or \u0060draining\u0060 automation would make a send email step fail. Nothing changes.",
+            "description": "The body or graph is not valid, a step uses a segment, topic, contact property or template that can\u0027t be used, the graph is edited while the automation is enabled, a step uses a step type that is not available for the team yet (such as \u0060skip_repeats\u0060), or the automation can\u0027t be enabled. Enabling a \u0060disabled\u0060 or \u0060draining\u0060 automation fails when it has no steps, has no trigger step, has a trigger that is not connected to a step, or has a step that is not valid, such as a send email step whose template is not published. For a step, the message starts with \u0060Step \u0022\u003Ckey\u003E\u0022:\u0060. Nothing is published and the status does not change.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3847,6 +3847,21 @@
                   "name": "validation_error",
                   "statusCode": 422,
                   "message": "Step \u0022send_welcome\u0022: The template variable \u0022MANAGE_EMAIL_URL\u0022 has no fallback value and is not set in the step."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The automation changed while it was being enabled. Nothing is published and the status does not change. Try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceLockedError"
+                },
+                "example": {
+                  "name": "resource_locked",
+                  "statusCode": 409,
+                  "message": "The automation changed while it was being enabled. Try again."
                 }
               }
             }
@@ -3891,6 +3906,7 @@
           "Automations"
         ],
         "summary": "Duplicate an automation",
+        "description": "Creates a copy of an automation. The copy starts \u0060disabled\u0060 and runs only after it is enabled.",
         "operationId": "AutomationsDuplicate",
         "parameters": [
           {
@@ -9273,6 +9289,25 @@
         },
         "description": "Returned when a resource can\u0027t be changed or deleted because other resources still use it."
       },
+      "ResourceLockedError": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "description": "The HTTP status code.",
+            "example": 409
+          },
+          "name": {
+            "$ref": "#/components/schemas/ResourceLockedName"
+          },
+          "message": {
+            "type": "string",
+            "description": "Explains what changed and what to do next.",
+            "example": "The automation changed while it was being enabled. Try again."
+          }
+        },
+        "description": "Returned when a resource changed while the request was being processed."
+      },
       "ValidationError": {
         "type": "object",
         "properties": {
@@ -10303,7 +10338,7 @@
             "description": "The connections between steps in the automation graph. Must be provided together with \u0060steps\u0060."
           }
         },
-        "description": "At least one of \u0060name\u0060, \u0060status\u0060, or \u0060steps\u0060 and \u0060connections\u0060 must be provided. When updating the workflow graph, both \u0060steps\u0060 and \u0060connections\u0060 must be provided together.\n"
+        "description": "At least one of \u0060name\u0060, \u0060status\u0060, or \u0060steps\u0060 and \u0060connections\u0060 must be provided. When updating the workflow graph, both \u0060steps\u0060 and \u0060connections\u0060 must be provided together. Sending \u0060steps\u0060 and \u0060connections\u0060 replaces the workflow, including any unpublished draft.\n"
       },
       "PatchAutomationResponse": {
         "type": "object",
@@ -18030,6 +18065,23 @@
           ]
         }
       },
+      "ResourceLockedName": {
+        "enum": [
+          "resource_locked"
+        ],
+        "type": "string",
+        "description": "The error name.",
+        "x-ms-enum": {
+          "name": "ResourceLockedName",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "resource_locked",
+              "name": "ResourceLocked"
+            }
+          ]
+        }
+      },
       "ValidationErrorName": {
         "enum": [
           "validation_error"
@@ -18535,7 +18587,7 @@
           "disabled"
         ],
         "type": "string",
-        "description": "The status of the automation. Setting \u0060enabled\u0060 checks the send email steps first.",
+        "description": "The status of the automation. Setting \u0060enabled\u0060 on a \u0060disabled\u0060 or \u0060draining\u0060 automation checks and publishes its latest workflow, including any unpublished draft, then turns it on. Setting \u0060enabled\u0060 on an automation that is already \u0060enabled\u0060 with a published workflow changes nothing, and an unpublished draft stays unpublished.",
         "x-ms-enum": {
           "name": "PatchAutomationRequestStatus",
           "modelAsString": false,

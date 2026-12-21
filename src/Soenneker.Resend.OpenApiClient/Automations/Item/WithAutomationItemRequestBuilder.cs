@@ -91,9 +91,10 @@ namespace Soenneker.Resend.OpenApiClient.Automations.Item
         /// Update an automation
         /// </summary>
         /// <returns>A <see cref="global::Soenneker.Resend.OpenApiClient.Models.PatchAutomationResponse"/></returns>
-        /// <param name="body">At least one of `name`, `status`, or `steps` and `connections` must be provided. When updating the workflow graph, both `steps` and `connections` must be provided together.</param>
+        /// <param name="body">At least one of `name`, `status`, or `steps` and `connections` must be provided. When updating the workflow graph, both `steps` and `connections` must be provided together. Sending `steps` and `connections` replaces the workflow, including any unpublished draft.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Soenneker.Resend.OpenApiClient.Models.ResourceLockedError">When receiving a 409 status code</exception>
         /// <exception cref="global::Soenneker.Resend.OpenApiClient.Models.ValidationError">When receiving a 422 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -108,6 +109,7 @@ namespace Soenneker.Resend.OpenApiClient.Automations.Item
             var requestInfo = ToPatchRequestInformation(body, requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "409", global::Soenneker.Resend.OpenApiClient.Models.ResourceLockedError.CreateFromDiscriminatorValue },
                 { "422", global::Soenneker.Resend.OpenApiClient.Models.ValidationError.CreateFromDiscriminatorValue },
                 { "4XX", global::Soenneker.OpenApi.Generated.OpenApiRawError.CreateFromDiscriminatorValue },
                 { "5XX", global::Soenneker.OpenApi.Generated.OpenApiRawError.CreateFromDiscriminatorValue },
@@ -156,7 +158,7 @@ namespace Soenneker.Resend.OpenApiClient.Automations.Item
         /// Update an automation
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">At least one of `name`, `status`, or `steps` and `connections` must be provided. When updating the workflow graph, both `steps` and `connections` must be provided together.</param>
+        /// <param name="body">At least one of `name`, `status`, or `steps` and `connections` must be provided. When updating the workflow graph, both `steps` and `connections` must be provided together. Sending `steps` and `connections` replaces the workflow, including any unpublished draft.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
