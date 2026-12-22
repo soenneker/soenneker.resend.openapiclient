@@ -18,6 +18,7 @@ using Soenneker.Resend.OpenApiClient.Events;
 using Soenneker.Resend.OpenApiClient.Inboxes;
 using Soenneker.Resend.OpenApiClient.Logs;
 using Soenneker.Resend.OpenApiClient.Oauth;
+using Soenneker.Resend.OpenApiClient.SecurityChecks;
 using Soenneker.Resend.OpenApiClient.Segments;
 using Soenneker.Resend.OpenApiClient.Suppressions;
 using Soenneker.Resend.OpenApiClient.Templates;
@@ -96,6 +97,11 @@ namespace Soenneker.Resend.OpenApiClient
         public global::Soenneker.Resend.OpenApiClient.Oauth.OauthRequestBuilder Oauth
         {
             get => new global::Soenneker.Resend.OpenApiClient.Oauth.OauthRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The securityChecks property</summary>
+        public global::Soenneker.Resend.OpenApiClient.SecurityChecks.SecurityChecksRequestBuilder SecurityChecks
+        {
+            get => new global::Soenneker.Resend.OpenApiClient.SecurityChecks.SecurityChecksRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The segments property</summary>
         public global::Soenneker.Resend.OpenApiClient.Segments.SegmentsRequestBuilder Segments

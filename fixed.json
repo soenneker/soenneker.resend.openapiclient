@@ -1330,6 +1330,161 @@
         }
       }
     },
+    "/security-checks": {
+      "get": {
+        "tags": [
+          "Security Checks"
+        ],
+        "summary": "Retrieve a list of security checks",
+        "description": "Returns all of your team\u0027s security checks, with each check\u0027s status and number of findings. The list is never paginated. Needs a full access API key.",
+        "operationId": "SecurityChecksList",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListSecurityChecksResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/security-checks/recheck": {
+      "post": {
+        "tags": [
+          "Security Checks"
+        ],
+        "summary": "Run security checks",
+        "description": "Runs every security check again, in the background. Results are usually ready within a minute: poll \u0060GET /security-checks\u0060 until every check\u0027s \u0060updated_at\u0060 changes. If a recheck was requested or finished in the last 15 seconds, no new run starts. If a run is already queued, the request joins it. Needs a full access API key.",
+        "operationId": "SecurityChecksRecheck",
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecheckSecurityChecksResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The team ran the checks 10 times in the last hour or 50 times in the last day, counting the dashboard and the MCP server. The \u0060retry-after\u0060 header says how many seconds to wait. No run starts.",
+            "headers": {
+              "retry-after": {
+                "description": "Seconds until the team can run the checks again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecheckRateLimitError"
+                },
+                "example": {
+                  "name": "rate_limit_exceeded",
+                  "statusCode": 429,
+                  "message": "Too many rechecks. You can recheck 10 times an hour and 50 times a day."
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecheckSecurityChecksResponse"
+                }
+              }
+            },
+            "x-client-success-response-status": "202"
+          }
+        }
+      }
+    },
+    "/security-checks/{securityCheckId}": {
+      "get": {
+        "tags": [
+          "Security Checks"
+        ],
+        "summary": "Retrieve a single security check",
+        "description": "Needs a full access API key.",
+        "operationId": "SecurityChecksGet",
+        "parameters": [
+          {
+            "name": "securityCheckId",
+            "in": "path",
+            "description": "The security check ID: \u0060team.mfa_required\u0060, \u0060team.owner_ratio\u0060, \u0060members.mfa_enabled\u0060, \u0060members.recently_signed_in\u0060, \u0060api_keys.least_privilege\u0060, \u0060api_keys.recently_used\u0060, \u0060oauth_grants.recently_used\u0060 or \u0060sdks.up_to_date\u0060. An unknown ID returns a 404.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "api_keys.recently_used"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityCheck"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No security check has this ID."
+          }
+        }
+      }
+    },
+    "/security-checks/{securityCheckId}/findings": {
+      "get": {
+        "tags": [
+          "Security Checks"
+        ],
+        "summary": "Retrieve a list of findings for a security check",
+        "description": "Returns the API keys, apps, or client versions that the check flags. The list stops at 250 findings and is never paginated. \u0060finding_count\u0060 on the check is the full number. Needs a full access API key.",
+        "operationId": "SecurityChecksListFindings",
+        "parameters": [
+          {
+            "name": "securityCheckId",
+            "in": "path",
+            "description": "The security check ID.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "api_keys.recently_used"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListSecurityCheckFindingsResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Findings about members (\u0060members.mfa_enabled\u0060 and \u0060members.recently_signed_in\u0060) aren\u0027t available through the API. Admins can see them in the dashboard, at the check\u0027s \u0060dashboard_url\u0060."
+          },
+          "404": {
+            "description": "No security check has this ID."
+          }
+        }
+      }
+    },
     "/templates": {
       "post": {
         "tags": [
@@ -7453,6 +7608,155 @@
           }
         }
       },
+      "ListSecurityChecksResponse": {
+        "required": [
+          "object",
+          "has_more",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "object": {
+            "$ref": "#/components/schemas/ListObject"
+          },
+          "has_more": {
+            "$ref": "#/components/schemas/ListSecurityChecksResponseHasMore"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityCheck"
+            }
+          }
+        }
+      },
+      "SecurityCheck": {
+        "required": [
+          "object",
+          "id",
+          "severity",
+          "status",
+          "name",
+          "description",
+          "criteria",
+          "dashboard_url",
+          "updated_at",
+          "status_changed_at",
+          "finding_count"
+        ],
+        "type": "object",
+        "properties": {
+          "object": {
+            "$ref": "#/components/schemas/SecurityCheckObject"
+          },
+          "id": {
+            "type": "string",
+            "description": "The security check ID.",
+            "example": "api_keys.recently_used"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/SecurityCheckSeverity"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SecurityCheckStatus"
+          },
+          "name": {
+            "type": "string",
+            "description": "The check\u0027s name.",
+            "example": "API key usage"
+          },
+          "description": {
+            "type": "string",
+            "description": "What the current status means."
+          },
+          "criteria": {
+            "type": "string",
+            "description": "How the check decides: what counts and what doesn\u0027t. The same for every status."
+          },
+          "dashboard_url": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The dashboard page where you can fix the check, or null.",
+            "example": "https://resend.com/api-keys"
+          },
+          "updated_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the check last ran, or null if it hasn\u0027t run yet.",
+            "example": "2026-12-10 03:00:00\u002B00"
+          },
+          "status_changed_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the status last changed, or null if the check hasn\u0027t run yet.",
+            "example": "2026-12-03 03:00:00\u002B00"
+          },
+          "finding_count": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "How many API keys, apps, client versions, or members the check flags. A check can fail with a count of 0."
+          }
+        }
+      },
+      "ListSecurityCheckFindingsResponse": {
+        "required": [
+          "object",
+          "has_more",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "object": {
+            "$ref": "#/components/schemas/ListObject"
+          },
+          "has_more": {
+            "$ref": "#/components/schemas/ListSecurityCheckFindingsResponseHasMore"
+          },
+          "data": {
+            "maxItems": 250,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListSecurityCheckFindingsResponseDataItem"
+            },
+            "description": "The findings. Always empty for \u0060team.mfa_required\u0060 and \u0060team.owner_ratio\u0060. For \u0060api_keys.recently_used\u0060 and \u0060oauth_grants.recently_used\u0060, a key or app used since the check last ran is left out."
+          }
+        }
+      },
+      "RecheckSecurityChecksResponse": {
+        "required": [
+          "object"
+        ],
+        "type": "object",
+        "properties": {
+          "object": {
+            "$ref": "#/components/schemas/SecurityCheckRecheckObject"
+          }
+        }
+      },
+      "RecheckRateLimitError": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "description": "The HTTP status code.",
+            "example": 429
+          },
+          "name": {
+            "$ref": "#/components/schemas/RateLimitExceededName"
+          },
+          "message": {
+            "type": "string",
+            "description": "A human-readable explanation."
+          }
+        },
+        "description": "Returned when the team ran the security checks too often."
+      },
       "DeleteApiKeyResponse": {
         "type": "object",
         "properties": {
@@ -10048,17 +10352,7 @@
       "TemplateVariableValue": {
         "oneOf": [
           {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ]
+            "$ref": "#/components/schemas/TemplateVariableValueFixedArrayItemOneOf1"
           },
           {
             "$ref": "#/components/schemas/VariableRef"
@@ -15167,6 +15461,62 @@
           }
         ]
       },
+      "ListSecurityCheckFindingsResponseDataItem": {
+        "x-client-original-discriminator": {
+          "propertyName": "object",
+          "mapping": {
+            "api_key": "#/components/schemas/SecurityCheckApiKeyFinding",
+            "oauth_grant": "#/components/schemas/SecurityCheckOAuthGrantFinding",
+            "sdk_version": "#/components/schemas/SecurityCheckSdkVersionFinding"
+          }
+        },
+        "discriminator": {
+          "propertyName": "object",
+          "mapping": {
+            "api_key": "#/components/schemas/ListSecurityCheckFindingsResponseDataItemSecurityCheckApiKeyFinding",
+            "oauth_grant": "#/components/schemas/ListSecurityCheckFindingsResponseDataItemSecurityCheckOAuthGrantFinding",
+            "sdk_version": "#/components/schemas/ListSecurityCheckFindingsResponseDataItemSecurityCheckSdkVersionFinding"
+          }
+        },
+        "x-client-original-tagged-union": {
+          "oneOf": [
+            {
+              "$ref": "#/components/schemas/SecurityCheckApiKeyFinding"
+            },
+            {
+              "$ref": "#/components/schemas/SecurityCheckOAuthGrantFinding"
+            },
+            {
+              "$ref": "#/components/schemas/SecurityCheckSdkVersionFinding"
+            }
+          ],
+          "x-client-original-discriminator": {
+            "propertyName": "object",
+            "mapping": {
+              "api_key": "#/components/schemas/SecurityCheckApiKeyFinding",
+              "oauth_grant": "#/components/schemas/SecurityCheckOAuthGrantFinding",
+              "sdk_version": "#/components/schemas/SecurityCheckSdkVersionFinding"
+            }
+          },
+          "discriminator": {
+            "propertyName": "object",
+            "mapping": {
+              "api_key": "#/components/schemas/SecurityCheckApiKeyFinding",
+              "oauth_grant": "#/components/schemas/SecurityCheckOAuthGrantFinding",
+              "sdk_version": "#/components/schemas/SecurityCheckSdkVersionFinding"
+            }
+          }
+        },
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "object"
+        ]
+      },
       "TemplateVariableInputFallbackValue": {
         "oneOf": [
           {
@@ -15260,17 +15610,7 @@
       "TemplateVariableValueFixedArrayItem": {
         "oneOf": [
           {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ]
+            "$ref": "#/components/schemas/TemplateVariableValueFixedArrayItemOneOf1"
           },
           {
             "$ref": "#/components/schemas/TemplateVariableValueFixedArrayItemOneOf2"
@@ -15319,20 +15659,7 @@
       "AutomationContactUpdateStepConfigPropertiesAdditionalProperties": {
         "oneOf": [
           {
-            "anyOf": [
-              {
-                "type": "null"
-              },
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ]
+            "$ref": "#/components/schemas/AutomationContactUpdateStepConfigPropertiesAdditionalPropertiesOneOf1"
           },
           {
             "$ref": "#/components/schemas/VariableRef"
@@ -17719,6 +18046,190 @@
             {
               "value": "sending_access",
               "name": "SendingAccess"
+            }
+          ]
+        }
+      },
+      "ListObject": {
+        "enum": [
+          "list"
+        ],
+        "type": "string",
+        "description": "Type of the response object.",
+        "x-ms-enum": {
+          "name": "ListObject",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "list",
+              "name": "List"
+            }
+          ]
+        }
+      },
+      "ListSecurityChecksResponseHasMore": {
+        "enum": [
+          false
+        ],
+        "type": "boolean",
+        "description": "Always false. Every check is in \u0060data\u0060."
+      },
+      "SecurityCheckObject": {
+        "enum": [
+          "security_check"
+        ],
+        "type": "string",
+        "description": "The type of object.",
+        "x-ms-enum": {
+          "name": "SecurityCheckObject",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "security_check",
+              "name": "SecurityCheck"
+            }
+          ]
+        }
+      },
+      "SecurityCheckSeverity": {
+        "enum": [
+          "high",
+          "medium",
+          "low"
+        ],
+        "type": "string",
+        "description": "How much the check counts toward the security score.",
+        "x-ms-enum": {
+          "name": "SecurityCheckSeverity",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "high",
+              "name": "High"
+            },
+            {
+              "value": "medium",
+              "name": "Medium"
+            },
+            {
+              "value": "low",
+              "name": "Low"
+            }
+          ]
+        }
+      },
+      "SecurityCheckStatus": {
+        "enum": [
+          "passed",
+          "failed",
+          "unknown"
+        ],
+        "type": "string",
+        "description": "\u0060unknown\u0060 means the check hasn\u0027t run yet, or couldn\u0027t reach a result.",
+        "x-ms-enum": {
+          "name": "SecurityCheckStatus",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "passed",
+              "name": "Passed"
+            },
+            {
+              "value": "failed",
+              "name": "Failed"
+            },
+            {
+              "value": "unknown",
+              "name": "Unknown"
+            }
+          ]
+        }
+      },
+      "ListSecurityCheckFindingsResponseHasMore": {
+        "enum": [
+          false
+        ],
+        "type": "boolean",
+        "description": "Always false, even when the check has more than 250 findings."
+      },
+      "ApiKeyObject": {
+        "enum": [
+          "api_key"
+        ],
+        "type": "string",
+        "x-ms-enum": {
+          "name": "ApiKeyObject",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "api_key",
+              "name": "ApiKey"
+            }
+          ]
+        }
+      },
+      "OAuthGrantObject": {
+        "enum": [
+          "oauth_grant"
+        ],
+        "type": "string",
+        "x-ms-enum": {
+          "name": "OAuthGrantObject",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "oauth_grant",
+              "name": "OAuthGrant"
+            }
+          ]
+        }
+      },
+      "SdkVersionObject": {
+        "enum": [
+          "sdk_version"
+        ],
+        "type": "string",
+        "x-ms-enum": {
+          "name": "SdkVersionObject",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "sdk_version",
+              "name": "SdkVersion"
+            }
+          ]
+        }
+      },
+      "SecurityCheckRecheckObject": {
+        "enum": [
+          "security_check_recheck"
+        ],
+        "type": "string",
+        "description": "The type of object.",
+        "x-ms-enum": {
+          "name": "SecurityCheckRecheckObject",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "security_check_recheck",
+              "name": "SecurityCheckRecheck"
+            }
+          ]
+        }
+      },
+      "RateLimitExceededName": {
+        "enum": [
+          "rate_limit_exceeded"
+        ],
+        "type": "string",
+        "description": "The error name.",
+        "x-ms-enum": {
+          "name": "RateLimitExceededName",
+          "modelAsString": false,
+          "values": [
+            {
+              "value": "rate_limit_exceeded",
+              "name": "RateLimitExceeded"
             }
           ]
         }
@@ -21136,6 +21647,35 @@
           ]
         }
       },
+      "TemplateVariableValueFixedArrayItemOneOf1": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "AutomationContactUpdateStepConfigPropertiesAdditionalPropertiesOneOf1": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
       "TemplateVariableValueOneOf3": {
         "title": "Fixed object",
         "type": "object",
@@ -21263,6 +21803,119 @@
             "description": "A \u0060trigger\u0060, \u0060delay\u0060, \u0060wait_for_event\u0060, \u0060condition\u0060, \u0060contact_delete\u0060, \u0060add_to_segment\u0060, \u0060skip_repeats\u0060 or \u0060topic_update\u0060 step."
           }
         ]
+      },
+      "ListSecurityCheckFindingsResponseDataItemSecurityCheckApiKeyFinding": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ListSecurityCheckFindingsResponseDataItem"
+          },
+          {
+            "required": [
+              "object",
+              "id",
+              "name"
+            ],
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/ApiKeyObject"
+              },
+              "id": {
+                "type": "string",
+                "description": "The API key ID."
+              },
+              "name": {
+                "type": "string",
+                "description": "The API key name."
+              }
+            }
+          }
+        ]
+      },
+      "ListSecurityCheckFindingsResponseDataItemSecurityCheckOAuthGrantFinding": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ListSecurityCheckFindingsResponseDataItem"
+          },
+          {
+            "required": [
+              "object",
+              "id",
+              "name"
+            ],
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/OAuthGrantObject"
+              },
+              "id": {
+                "type": "string",
+                "description": "The OAuth grant ID."
+              },
+              "name": {
+                "type": "string",
+                "description": "The name of the app the grant was issued to."
+              }
+            }
+          }
+        ]
+      },
+      "ListSecurityCheckFindingsResponseDataItemSecurityCheckSdkVersionFinding": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ListSecurityCheckFindingsResponseDataItem"
+          },
+          {
+            "required": [
+              "object",
+              "id",
+              "name",
+              "latest_version",
+              "api_key_names",
+              "caller_count"
+            ],
+            "type": "object",
+            "properties": {
+              "object": {
+                "$ref": "#/components/schemas/SdkVersionObject"
+              },
+              "id": {
+                "type": "string",
+                "description": "The SDK and version.",
+                "example": "resend-node@5.1.0"
+              },
+              "name": {
+                "type": "string",
+                "description": "The SDK name and version."
+              },
+              "latest_version": {
+                "type": [
+                  "null",
+                  "string"
+                ],
+                "description": "The latest release of that SDK. Null for a result saved before the check recorded it."
+              },
+              "api_key_names": {
+                "type": [
+                  "null",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "description": "Up to 10 API keys that sent requests with that version. Null for a result saved before the check recorded it."
+              },
+              "caller_count": {
+                "minimum": 0,
+                "type": [
+                  "null",
+                  "integer"
+                ],
+                "description": "Every API key, app and Vercel OIDC identity that sent requests with that version. More than the number of names means \u0060api_key_names\u0060 is partial. Null for a result saved before the check recorded it."
+              }
+            }
+          }
+        ]
       }
     },
     "parameters": {
@@ -21387,6 +22040,10 @@
     {
       "name": "OAuth",
       "description": "List and manage OAuth grants through the Resend API."
+    },
+    {
+      "name": "Security Checks",
+      "description": "Read and run your team\u0027s security checks through the Resend API."
     },
     {
       "name": "Usage",
@@ -22340,6 +22997,98 @@
         }
       }
     },
+    "SecurityCheckApiKeyFinding": {
+      "required": [
+        "object",
+        "id",
+        "name"
+      ],
+      "type": "object",
+      "properties": {
+        "object": {
+          "$ref": "#/components/schemas/ApiKeyObject"
+        },
+        "id": {
+          "type": "string",
+          "description": "The API key ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "The API key name."
+        }
+      }
+    },
+    "SecurityCheckOAuthGrantFinding": {
+      "required": [
+        "object",
+        "id",
+        "name"
+      ],
+      "type": "object",
+      "properties": {
+        "object": {
+          "$ref": "#/components/schemas/OAuthGrantObject"
+        },
+        "id": {
+          "type": "string",
+          "description": "The OAuth grant ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the app the grant was issued to."
+        }
+      }
+    },
+    "SecurityCheckSdkVersionFinding": {
+      "required": [
+        "object",
+        "id",
+        "name",
+        "latest_version",
+        "api_key_names",
+        "caller_count"
+      ],
+      "type": "object",
+      "properties": {
+        "object": {
+          "$ref": "#/components/schemas/SdkVersionObject"
+        },
+        "id": {
+          "type": "string",
+          "description": "The SDK and version.",
+          "example": "resend-node@5.1.0"
+        },
+        "name": {
+          "type": "string",
+          "description": "The SDK name and version."
+        },
+        "latest_version": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "The latest release of that SDK. Null for a result saved before the check recorded it."
+        },
+        "api_key_names": {
+          "type": [
+            "null",
+            "array"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Up to 10 API keys that sent requests with that version. Null for a result saved before the check recorded it."
+        },
+        "caller_count": {
+          "minimum": 0,
+          "type": [
+            "null",
+            "integer"
+          ],
+          "description": "Every API key, app and Vercel OIDC identity that sent requests with that version. More than the number of names means \u0060api_key_names\u0060 is partial. Null for a result saved before the check recorded it."
+        }
+      }
+    },
     "UpdateContactTopicsOptions": {
       "type": "array",
       "items": {
@@ -22733,6 +23482,19 @@
         "variableName": "Sign up now",
         "variableName2": 123
       }
+    },
+    "TemplateVariableValueOneOf1": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ]
     }
   }
 }
